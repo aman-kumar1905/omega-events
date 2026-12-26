@@ -22,6 +22,7 @@ export default defineConfig({
             '@radix-ui/react-slot',
           ],
           forms: ['react-hook-form', '@hookform/resolvers', 'zod'],
+          motion: ['framer-motion'],
         },
       },
     },

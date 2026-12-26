@@ -13,7 +13,7 @@ import { useDocumentMeta } from '@/hooks/useDocumentMeta'
 import { buildWhatsAppUrl, cn } from '@/lib/utils'
 
 export function Services() {
-  useDocumentMeta(PAGE_META.services)
+  useDocumentMeta({ ...PAGE_META.services, path: '/services' })
 
   return (
     <>

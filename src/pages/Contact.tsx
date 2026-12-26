@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button'
 import { useDocumentMeta } from '@/hooks/useDocumentMeta'
 
 export function Contact() {
-  useDocumentMeta(PAGE_META.contact)
+  useDocumentMeta({ ...PAGE_META.contact, path: '/contact' })
   const [estimatorPrefill, setEstimatorPrefill] =
     useState<EstimatorPrefillPayload | null>(null)
 

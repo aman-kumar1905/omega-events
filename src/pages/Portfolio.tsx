@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { useDocumentMeta } from '@/hooks/useDocumentMeta'
 
 export function Portfolio() {
-  useDocumentMeta(PAGE_META.portfolio)
+  useDocumentMeta({ ...PAGE_META.portfolio, path: '/portfolio' })
 
   return (
     <>

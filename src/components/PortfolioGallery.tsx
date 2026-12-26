@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ArrowUpRight, MapPin, MessageCircle, Users } from 'lucide-react'
+import { LUXURY_EASE, LUXURY_SPRING } from '@/lib/motion'
 import {
   BRAND,
   PORTFOLIO_CATEGORIES,
@@ -33,6 +35,7 @@ export function PortfolioGallery({
   heading = 'Signature Showcase',
   subheading = 'Selected weddings, corporate stages, live concerts, and artist productions staged across Asansol, Durgapur, and Burnpur.',
 }: PortfolioGalleryProps) {
+  const shouldReduce = useReducedMotion()
   const [activeCategory, setActiveCategory] = useState<PortfolioCategory>('All')
   const [selectedItem, setSelectedItem] = useState<PortfolioItem | null>(null)
 
@@ -84,13 +87,21 @@ export function PortfolioGallery({
                   aria-selected={active}
                   onClick={() => setActiveCategory(category)}
                   className={cn(
-                    'min-h-[40px] rounded-sm border px-4 py-2 text-xs font-medium tracking-wide transition-colors cursor-pointer',
+                    'relative min-h-[40px] rounded-sm border px-4 py-2 text-xs font-medium tracking-wide transition-colors cursor-pointer',
                     active
-                      ? 'border-[#D4AF37] bg-[#D4AF37] text-[#0B0B0E] font-semibold'
+                      ? 'border-[#D4AF37] text-[#0B0B0E] font-semibold'
                       : 'border-[rgba(212,175,55,0.24)] bg-[#141419] text-[#B3AEA4] hover:border-[rgba(212,175,55,0.55)] hover:text-[#F7F3EB]',
                   )}
                 >
-                  {category}
+                  {active ? (
+                    <motion.span
+                      layoutId="portfolio-filter-active"
+                      transition={shouldReduce ? { duration: 0.01 } : LUXURY_SPRING}
+                      className="absolute inset-0 rounded-[1px] bg-[#D4AF37]"
+                      aria-hidden="true"
+                    />
+                  ) : null}
+                  <span className="relative z-10">{category}</span>
                 </button>
               )
             })}
@@ -98,9 +109,21 @@ export function PortfolioGallery({
         </div>
 
         {/* Gallery Grid */}
-        <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+        <motion.div
+          layout={!shouldReduce}
+          className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3"
+        >
+          <AnimatePresence mode="popLayout">
           {filteredItems.map((item) => (
-            <article key={item.id} className="group flex flex-col">
+            <motion.article
+              key={item.id}
+              layout={!shouldReduce}
+              initial={shouldReduce ? false : { opacity: 0, scale: 0.97, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={shouldReduce ? undefined : { opacity: 0, scale: 0.96 }}
+              transition={{ duration: shouldReduce ? 0.01 : 0.28, ease: LUXURY_EASE }}
+              className="group flex flex-col"
+            >
               <button
                 type="button"
                 onClick={() => setSelectedItem(item)}
@@ -142,9 +165,10 @@ export function PortfolioGallery({
                   </p>
                 </div>
               </button>
-            </article>
+            </motion.article>
           ))}
-        </div>
+          </AnimatePresence>
+        </motion.div>
 
         {showViewAllLink ? (
           <div className="mt-12 flex justify-start">

@@ -3,35 +3,29 @@ import { useEffect } from 'react'
 interface DocumentMetaOptions {
   title: string
   description: string
+  path?: string
 }
 
-export function useDocumentMeta({ title, description }: DocumentMetaOptions) {
+const SITE_ORIGIN = 'https://omegaeventsasansol.in'
+
+export function useDocumentMeta({ title, description, path = '/' }: DocumentMetaOptions) {
   useEffect(() => {
+    const canonicalUrl = `${SITE_ORIGIN}${path}`
     document.title = title
 
-    const metaDesc = document.querySelector('meta[name="description"]')
-    if (metaDesc) {
-      metaDesc.setAttribute('content', description)
+    const setMeta = (selector: string, content: string) => {
+      const el = document.querySelector(selector)
+      if (el) el.setAttribute('content', content)
     }
 
-    const ogTitle = document.querySelector('meta[property="og:title"]')
-    if (ogTitle) {
-      ogTitle.setAttribute('content', title)
-    }
+    setMeta('meta[name="description"]', description)
+    setMeta('meta[property="og:title"]', title)
+    setMeta('meta[property="og:description"]', description)
+    setMeta('meta[property="og:url"]', canonicalUrl)
+    setMeta('meta[name="twitter:title"]', title)
+    setMeta('meta[name="twitter:description"]', description)
 
-    const ogDesc = document.querySelector('meta[property="og:description"]')
-    if (ogDesc) {
-      ogDesc.setAttribute('content', description)
-    }
-
-    const twitterTitle = document.querySelector('meta[name="twitter:title"]')
-    if (twitterTitle) {
-      twitterTitle.setAttribute('content', title)
-    }
-
-    const twitterDesc = document.querySelector('meta[name="twitter:description"]')
-    if (twitterDesc) {
-      twitterDesc.setAttribute('content', description)
-    }
-  }, [title, description])
+    const canonical = document.querySelector('link[rel="canonical"]')
+    if (canonical) canonical.setAttribute('href', canonicalUrl)
+  }, [title, description, path])
 }

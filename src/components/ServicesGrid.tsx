@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ArrowUpRight } from 'lucide-react'
 import { SERVICE_VERTICALS } from '@/data/omegaContent'
+import { LuxuryReveal } from '@/components/MotionPrimitives'
 import { SafeImage } from '@/components/ui/safe-image'
 
 export function ServicesGrid() {
@@ -29,11 +30,9 @@ export function ServicesGrid() {
         </div>
 
         <div className="mt-12 grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-2">
-          {SERVICE_VERTICALS.map((service) => (
-            <article
-              key={service.id}
-              className="group flex flex-col border-b border-[rgba(212,175,55,0.18)] pb-8 transition-colors hover:border-[#D4AF37]"
-            >
+          {SERVICE_VERTICALS.map((service, idx) => (
+            <LuxuryReveal key={service.id} delay={(idx % 2) * 0.08} className="flex">
+              <article className="group flex flex-1 flex-col border-b border-[rgba(212,175,55,0.18)] pb-8 transition-colors hover:border-[#D4AF37]">
               <Link
                 to={`/services#${service.id}`}
                 className="relative block overflow-hidden rounded-sm border border-[rgba(212,175,55,0.18)] focus-visible:outline-[#D4AF37]"
@@ -88,7 +87,8 @@ export function ServicesGrid() {
                   </Link>
                 </div>
               </div>
-            </article>
+              </article>
+            </LuxuryReveal>
           ))}
         </div>
       </div>

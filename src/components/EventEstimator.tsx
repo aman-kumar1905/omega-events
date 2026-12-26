@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import {
   ArrowLeft,
   ArrowRight,
@@ -8,6 +9,7 @@ import {
   MessageCircle,
   RotateCcw,
 } from 'lucide-react'
+import { LUXURY_EASE, LUXURY_SPRING } from '@/lib/motion'
 import {
   BRAND,
   ESTIMATOR_CITIES,
@@ -73,6 +75,7 @@ export function EventEstimator({
   initialEventType = 'wedding',
   compactHeader = false,
 }: EventEstimatorProps) {
+  const shouldReduce = useReducedMotion()
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1)
   const [eventType, setEventType] = useState<EstimatorEventType>(initialEventType)
   const [guests, setGuests] = useState<EstimatorGuestBand>('150_400')
@@ -188,16 +191,18 @@ export function EventEstimator({
                     onClick={() => setStep(item.id)}
                     className="group flex min-w-0 flex-col items-start gap-2 text-left cursor-pointer focus-visible:outline-[#D4AF37]"
                   >
-                    <div
-                      className={cn(
-                        'h-0.5 w-full transition-colors',
-                        isActive
-                          ? 'bg-[#D4AF37]'
-                          : isCompleted
-                            ? 'bg-[#D4AF37]/55'
-                            : 'bg-[rgba(247,243,235,0.14)] group-hover:bg-[rgba(212,175,55,0.35)]',
-                      )}
-                    />
+                    <div className="relative h-0.5 w-full bg-[rgba(247,243,235,0.14)]">
+                      {isCompleted ? (
+                        <div className="absolute inset-0 bg-[#D4AF37]/55" />
+                      ) : null}
+                      {isActive ? (
+                        <motion.div
+                          layoutId="estimator-active-rail"
+                          transition={shouldReduce ? { duration: 0.01 } : LUXURY_SPRING}
+                          className="absolute inset-0 bg-[#D4AF37]"
+                        />
+                      ) : null}
+                    </div>
                     <span className="flex w-full min-w-0 items-center gap-1.5 text-[11px] font-medium sm:text-xs">
                       <span
                         className={cn(
@@ -234,7 +239,15 @@ export function EventEstimator({
             </div>
 
             {/* Active Step Body */}
-            <div className="min-h-[290px] py-7">
+            <div className="min-h-[290px] overflow-x-clip py-7">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={step}
+                  initial={shouldReduce ? false : { opacity: 0, x: 14 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={shouldReduce ? undefined : { opacity: 0, x: -14 }}
+                  transition={{ duration: shouldReduce ? 0.01 : 0.22, ease: LUXURY_EASE }}
+                >
               {step === 1 ? (
                 <div>
                   <h3 className="font-display text-2xl font-semibold text-[#F7F3EB] sm:text-3xl">
@@ -443,6 +456,8 @@ export function EventEstimator({
                   </div>
                 </div>
               ) : null}
+                </motion.div>
+              </AnimatePresence>
             </div>
 
             {/* Step Controls */}

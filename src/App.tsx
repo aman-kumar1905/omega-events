@@ -1,8 +1,10 @@
 import { useEffect } from 'react'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { MotionConfig } from 'framer-motion'
 import { Navbar } from '@/components/Navbar'
 import { Footer } from '@/components/Footer'
 import { MobileStickyBar } from '@/components/MobileStickyBar'
+import { OmegaConcierge } from '@/components/OmegaConcierge'
 import { Home } from '@/pages/Home'
 import { Services } from '@/pages/Services'
 import { Portfolio } from '@/pages/Portfolio'
@@ -52,6 +54,7 @@ function AppShell() {
       </main>
 
       <Footer />
+      <OmegaConcierge />
       <MobileStickyBar />
     </div>
   )
@@ -59,9 +62,11 @@ function AppShell() {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <ScrollManager />
-      <AppShell />
-    </BrowserRouter>
+    <MotionConfig reducedMotion="user">
+      <BrowserRouter>
+        <ScrollManager />
+        <AppShell />
+      </BrowserRouter>
+    </MotionConfig>
   )
 }

@@ -61,7 +61,7 @@ export const HERO_CONTENT = {
   trustStrip: '13+ Years in Asansol  •  4.7★ Rated (195+ Reviews)  •  Weddings, Corporate & Celebrity Production',
   ctaTrustLine: 'Est. 2013 • 4.7★ (195+ Reviews) • Transparent Itemized Quotes • Direct Senior Producer Call',
   heroImage:
-    'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1920&h=1080&q=85',
+    'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&fm=webp&w=1920&h=1080&q=78',
   heroImageAlt: 'Grand illuminated banquet hall prepared for a luxury evening gala and wedding reception',
 } as const
 
@@ -111,7 +111,7 @@ export const SERVICE_VERTICALS: ServiceVertical[] = [
     leadTime: '3 – 6 months recommended for Nov–Feb peak dates',
     shortLeadTime: '3–6 mo lead time',
     image:
-      'https://images.unsplash.com/photo-1587271407850-8d438ca9fdf2?auto=format&fit=crop&w=1600&h=1200&q=85',
+      'https://images.unsplash.com/photo-1587271407850-8d438ca9fdf2?auto=format&fit=crop&fm=webp&w=1600&h=1200&q=78',
     imageAlt: 'Grand Indian luxury wedding mandap and warm illuminated floral venue design',
     estimatorDefaultType: 'wedding',
   },
@@ -135,7 +135,7 @@ export const SERVICE_VERTICALS: ServiceVertical[] = [
     leadTime: '3 – 4 weeks typical turnaround',
     shortLeadTime: '3–4 wk lead time',
     image:
-      'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=1600&h=1200&q=85',
+      'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&fm=webp&w=1600&h=1200&q=78',
     imageAlt: 'Dark moody corporate keynote gala stage illuminated by precision spotlights',
     estimatorDefaultType: 'corporate',
   },
@@ -159,7 +159,7 @@ export const SERVICE_VERTICALS: ServiceVertical[] = [
     leadTime: '4 – 8 weeks recommended for large truss builds',
     shortLeadTime: '4–8 wk lead time',
     image:
-      'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=1600&h=1200&q=85',
+      'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&fm=webp&w=1600&h=1200&q=78',
     imageAlt: 'Massive open-air concert stage lighting beams over a cheering night crowd',
     estimatorDefaultType: 'concert',
   },
@@ -183,7 +183,7 @@ export const SERVICE_VERTICALS: ServiceVertical[] = [
     leadTime: '2 – 6 months based on artist calendar availability',
     shortLeadTime: '2–6 mo lead time',
     image:
-      'https://images.unsplash.com/photo-1453090927415-5f45085b65c0?auto=format&fit=crop&w=1600&h=1200&q=85',
+      'https://images.unsplash.com/photo-1453090927415-5f45085b65c0?auto=format&fit=crop&fm=webp&w=1600&h=1200&q=78',
     imageAlt: 'Stage microphone illuminated by a dramatic spotlight during a live headliner show',
     estimatorDefaultType: 'celebrity',
   },
@@ -407,7 +407,7 @@ export const PORTFOLIO_ITEMS: PortfolioItem[] = [
       'Bare-ground evening transformation featuring an architectural floral canopy, warm chandelier rigging, candlelit banquet tables, and synchronized bridal entry cues.',
     scope: ['Architectural Mandap', 'Ambient Facade Lighting', 'Hospitality Desk'],
     image:
-      'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1600&h=1200&q=85',
+      'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&fm=webp&w=1600&h=1200&q=78',
     imageAlt: 'Candlelit wedding banquet reception under warm architectural chandeliers',
     aspect: 'landscape',
     demoAssetNote: 'Demo imagery — replace with verified Asansol wedding photo on launch.',
@@ -423,7 +423,7 @@ export const PORTFOLIO_ITEMS: PortfolioItem[] = [
       'Precision keynote auditorium setup with wide LED fascia, dual backup mic channels, stage wash choreography, and delegate registration desk.',
     scope: ['LED Video Wall', 'Keynote Audio Rig', 'Run-of-Show Command'],
     image:
-      'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1600&h=1200&q=85',
+      'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&fm=webp&w=1600&h=1200&q=78',
     imageAlt: 'Packed corporate conference auditorium illuminated by dark blue stage lights',
     aspect: 'landscape',
     demoAssetNote: 'Demo imagery — replace with verified Durgapur corporate event photo on launch.',
@@ -439,7 +439,7 @@ export const PORTFOLIO_ITEMS: PortfolioItem[] = [
       'Open-air concert rig with full box-truss beam lighting, balanced acoustic throw across the lawn, live band backline, and crowd safety barricading.',
     scope: ['Line-Array Sound', 'Box-Truss Lighting', 'Barricade & Power Grid'],
     image:
-      'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1600&h=1200&q=85',
+      'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&fm=webp&w=1600&h=1200&q=78',
     imageAlt: 'High-energy concert stage with dramatic spotlight beams and night crowd',
     aspect: 'landscape',
     demoAssetNote: 'Demo imagery — replace with verified Burnpur concert photo on launch.',
@@ -455,7 +455,7 @@ export const PORTFOLIO_ITEMS: PortfolioItem[] = [
       'Full artist booking and rider fulfillment including airport hospitality, dedicated green-room security, monitor engineering, and press coordination.',
     scope: ['Artist Desk & Contract', 'Technical Rider Execution', 'VIP Backstage Security'],
     image:
-      'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=1600&h=1200&q=85',
+      'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&fm=webp&w=1600&h=1200&q=78',
     imageAlt: 'Live vocalist performing under golden overhead concert spotlights',
     aspect: 'portrait',
     demoAssetNote: 'Demo imagery — replace with verified headliner night photo on launch.',
@@ -471,7 +471,7 @@ export const PORTFOLIO_ITEMS: PortfolioItem[] = [
       'Multi-zone wedding evening blending an intimate draped dining gallery with a concert-grade sangeet dance floor and intelligent uplighting.',
     scope: ['Custom Sangeet Stage', 'Dining Curation', 'DJ & Lighting Rig'],
     image:
-      'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=1600&h=1200&q=85',
+      'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&fm=webp&w=1600&h=1200&q=78',
     imageAlt: 'Golden evening wedding dinner courtyard decorated with warm string lights',
     aspect: 'landscape',
     demoAssetNote: 'Demo imagery — replace with verified sangeet event photo on launch.',
@@ -487,7 +487,7 @@ export const PORTFOLIO_ITEMS: PortfolioItem[] = [
       'Custom elevated DJ booth, synchronized haze and beam programming, low-end subwoofer array, and seamless transition from dinner to peak dance hours.',
     scope: ['Custom DJ Booth', 'Kinetic Beam FX', 'Audio Technician Desk'],
     image:
-      'https://images.unsplash.com/photo-1574155376612-bfa4ed8aabfd?auto=format&fit=crop&w=1600&h=1200&q=85',
+      'https://images.unsplash.com/photo-1574155376612-bfa4ed8aabfd?auto=format&fit=crop&fm=webp&w=1600&h=1200&q=78',
     imageAlt: 'DJ console and crowd immersed in dramatic nocturnal club stage lighting',
     aspect: 'portrait',
     demoAssetNote: 'Demo imagery — replace with verified DJ night photo on launch.',
@@ -503,7 +503,7 @@ export const PORTFOLIO_ITEMS: PortfolioItem[] = [
       'Layered ivory florals, brass accents, and warm architectural wash lights tailored for a refined family-first ceremony with seamless photography angles.',
     scope: ['Bespoke Floral Styling', 'Stage Lighting Design', 'Guest Seating Flow'],
     image:
-      'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1600&h=1200&q=85',
+      'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&fm=webp&w=1600&h=1200&q=78',
     imageAlt: 'Refined bridal wedding ceremony styled with warm evening lights and florals',
     aspect: 'landscape',
     demoAssetNote: 'Demo imagery — replace with verified wedding ceremony photo on launch.',
@@ -519,7 +519,7 @@ export const PORTFOLIO_ITEMS: PortfolioItem[] = [
       'Curated live artist evening built for a private industrial family gala, prioritizing warm acoustic balance, tight cueing, and discreet green-room hospitality.',
     scope: ['Artist Booking', 'Warm Acoustic Mixing', 'Discreet VIP Security'],
     image:
-      'https://images.unsplash.com/photo-1561264974-153c4dacddd2?auto=format&fit=crop&w=1600&h=1200&q=85',
+      'https://images.unsplash.com/photo-1561264974-153c4dacddd2?auto=format&fit=crop&fm=webp&w=1600&h=1200&q=78',
     imageAlt: 'Live stage microphone and warm concert spotlights illuminating a dark hall',
     aspect: 'landscape',
     demoAssetNote: 'Demo imagery — replace with verified private gala photo on launch.',
@@ -535,7 +535,7 @@ export const PORTFOLIO_ITEMS: PortfolioItem[] = [
       'Turnkey evening uniting product unveilings, executive keynotes, and seated gala dining under a single synchronized production timetable.',
     scope: ['Product Reveal Cueing', 'Wide Stage Fabrication', 'Hospitality Coordination'],
     image:
-      'https://images.unsplash.com/photo-1505236858219-8359eb29e329?auto=format&fit=crop&w=1600&h=1200&q=85',
+      'https://images.unsplash.com/photo-1507676184212-d03ab07a01bf?auto=format&fit=crop&fm=webp&w=1600&h=1200&q=78',
     imageAlt: 'Moody luxury gala hall and stage illumination for a corporate evening',
     aspect: 'landscape',
     demoAssetNote: 'Demo imagery — replace with verified dealers meet photo on launch.',

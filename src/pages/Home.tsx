@@ -21,7 +21,7 @@ import { Button } from '@/components/ui/button'
 import { useDocumentMeta } from '@/hooks/useDocumentMeta'
 
 export function Home() {
-  useDocumentMeta(PAGE_META.home)
+  useDocumentMeta({ ...PAGE_META.home, path: '/' })
   const [estimatorPrefill, setEstimatorPrefill] =
     useState<EstimatorPrefillPayload | null>(null)
 
