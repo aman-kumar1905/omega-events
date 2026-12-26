@@ -75,7 +75,7 @@ export function PortfolioGallery({
           <div
             role="tablist"
             aria-label="Filter portfolio by category"
-            className="flex flex-wrap gap-2"
+            className="flex flex-wrap gap-2 lg:shrink-0 lg:flex-nowrap"
           >
             {PORTFOLIO_CATEGORIES.map((category) => {
               const active = activeCategory === category
@@ -87,7 +87,7 @@ export function PortfolioGallery({
                   aria-selected={active}
                   onClick={() => setActiveCategory(category)}
                   className={cn(
-                    'relative min-h-[40px] rounded-sm border px-4 py-2 text-xs font-medium tracking-wide transition-colors cursor-pointer',
+                    'relative min-h-[40px] whitespace-nowrap rounded-sm border px-3.5 py-2 text-xs font-medium tracking-wide transition-colors cursor-pointer',
                     active
                       ? 'border-[#D4AF37] text-[#0B0B0E] font-semibold'
                       : 'border-[rgba(212,175,55,0.24)] bg-[#141419] text-[#B3AEA4] hover:border-[rgba(212,175,55,0.55)] hover:text-[#F7F3EB]',

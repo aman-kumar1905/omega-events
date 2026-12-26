@@ -31,8 +31,8 @@ export function ServicesGrid() {
 
         <div className="mt-12 grid grid-cols-1 gap-x-7 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
           {SERVICE_VERTICALS.map((service, idx) => (
-            <LuxuryReveal key={service.id} delay={(idx % 3) * 0.06} className="flex">
-              <article className="group flex flex-1 flex-col border-b border-[rgba(212,175,55,0.18)] pb-7 transition-colors hover:border-[#D4AF37]">
+            <LuxuryReveal key={service.id} delay={(idx % 3) * 0.06} className="flex min-w-0">
+              <article className="group flex min-w-0 flex-1 flex-col border-b border-[rgba(212,175,55,0.18)] pb-7 transition-colors hover:border-[#D4AF37]">
               <Link
                 to={`/services#${service.id}`}
                 className="relative block overflow-hidden rounded-sm border border-[rgba(212,175,55,0.18)] focus-visible:outline-[#D4AF37]"
@@ -50,7 +50,7 @@ export function ServicesGrid() {
                 />
               </Link>
 
-              <div className="mt-6 flex flex-1 flex-col">
+              <div className="mt-6 flex min-w-0 flex-1 flex-col">
                 <div className="flex items-baseline justify-between gap-4">
                   <span className="text-xs font-medium tracking-[0.16em] text-[#D4AF37]">
                     {service.index} / {service.categoryTag}
@@ -73,8 +73,8 @@ export function ServicesGrid() {
                   {service.shortDescription}
                 </p>
 
-                <div className="mt-5 flex items-center justify-between gap-3 pt-1">
-                  <span className="truncate text-xs text-[#B3AEA4]">
+                <div className="mt-5 flex min-w-0 items-center justify-between gap-3 pt-1">
+                  <span className="min-w-0 truncate text-xs text-[#B3AEA4]">
                     {service.idealFor}
                   </span>
                   <Link

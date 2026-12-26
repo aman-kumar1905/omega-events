@@ -81,7 +81,7 @@ export function Hero() {
         </div>
 
         {/* Proof Bar Ledger */}
-        <div className="mt-10 border-t border-[rgba(212,175,55,0.22)] pt-6 lg:mt-12">
+        <div className="mt-10 border-t border-[rgba(212,175,55,0.22)] pt-6 lg:mt-12 lg:pr-44">
           <div className="grid grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-4">
             {PROOF_BAR_ITEMS.map((item) => (
               <div

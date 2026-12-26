@@ -12,6 +12,15 @@ import { ProcessSection } from '@/components/ProcessSection'
 import { useDocumentMeta } from '@/hooks/useDocumentMeta'
 import { buildWhatsAppUrl, cn } from '@/lib/utils'
 
+const SHORT_VERTICAL_LABELS: Record<string, string> = {
+  weddings: 'Weddings & Sangeet',
+  'dj-parties': 'DJ & Private Parties',
+  corporate: 'Corporate & Dealer Meets',
+  concerts: 'Concerts & Fests',
+  celebrity: 'Celebrity & Artists',
+  destination: 'Destination & Brands',
+}
+
 export function Services() {
   useDocumentMeta({ ...PAGE_META.services, path: '/services' })
 
@@ -41,7 +50,7 @@ export function Services() {
                 href={`#${service.id}`}
                 className="rounded-sm border border-[rgba(212,175,55,0.26)] bg-[#141419] px-4 py-2 text-xs font-medium text-[#F7F3EB] transition-colors hover:border-[#D4AF37] hover:text-[#D4AF37]"
               >
-                {service.index} — {service.categoryTag}
+                {service.index} — {SHORT_VERTICAL_LABELS[service.id] ?? service.title}
               </a>
             ))}
           </div>
