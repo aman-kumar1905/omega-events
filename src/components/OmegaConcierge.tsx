@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import {
   CheckCircle2,
+  Loader2,
   MessageCircle,
   Send,
   Sparkles,
@@ -9,6 +10,14 @@ import {
 } from 'lucide-react'
 import { BRAND } from '@/data/omegaContent'
 import { useConcierge } from '@/context/useConcierge'
+import {
+  API_BASE_URL,
+  buildOmegaWhatsAppFallback,
+  postCoreEngineChat,
+  postCoreEngineLead,
+  type ChatTurn,
+  type ExtractedLead,
+} from '@/lib/coreEngineApi'
 import { LUXURY_EASE } from '@/lib/motion'
 import {
   buildWhatsAppUrl,
@@ -30,15 +39,20 @@ interface ChatMessage {
   text: string
   isSummary?: boolean
   estimateCard?: EstimateSnapshotCard
+  whatsappUrl?: string
+  leadScore?: string | null
+  showContactBar?: boolean
 }
 
 interface QualificationDraft {
+  name: string
   event_type: string
   event_date: string
   city: string
   guest_count: string
   budget: string
   phone: string
+  requirement_summary: string
 }
 
 const QUICK_REPLY_CHIPS = [
@@ -49,12 +63,14 @@ const QUICK_REPLY_CHIPS = [
 ] as const
 
 const EMPTY_DRAFT: QualificationDraft = {
+  name: '',
   event_type: '',
   event_date: '',
   city: '',
   guest_count: '',
   budget: '',
   phone: '',
+  requirement_summary: '',
 }
 
 const INITIAL_MESSAGE: ChatMessage = {
@@ -62,10 +78,6 @@ const INITIAL_MESSAGE: ChatMessage = {
   role: 'assistant',
   text: 'Welcome to Omega Event Management (Asansol • Durgapur • Kolkata). Pick a category below or share your event details to check availability and planning ranges.',
 }
-
-const API_BASE_URL = ((import.meta.env.VITE_API_BASE_URL as string | undefined) || '')
-  .trim()
-  .replace(/\/+$/, '')
 
 function inferEventType(text: string): string {
   const lower = text.toLowerCase()
@@ -209,16 +221,15 @@ function nextDemoStep(
   }
 }
 
-function getOrCreateSessionId(): string {
-  try {
-    const existing = window.sessionStorage.getItem('omega_concierge_session')
-    if (existing) return existing
-    const next = `omega_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
-    window.sessionStorage.setItem('omega_concierge_session', next)
-    return next
-  } catch {
-    return `omega_${Date.now()}`
-  }
+function buildRequirementSummary(d: QualificationDraft): string {
+  const parts: string[] = []
+  if (d.event_type) parts.push(`Event: ${d.event_type}`)
+  if (d.city) parts.push(`City: ${d.city}`)
+  if (d.guest_count) parts.push(`Guests: ${d.guest_count}`)
+  if (d.event_date) parts.push(`Timeline: ${d.event_date}`)
+  if (d.budget) parts.push(`Budget: ${d.budget}`)
+  if (d.requirement_summary) parts.push(d.requirement_summary)
+  return parts.join(' | ') || 'Omega Event Concierge Inquiry'
 }
 
 export function OmegaConcierge() {
@@ -228,60 +239,190 @@ export function OmegaConcierge() {
   const [draft, setDraft] = useState<QualificationDraft>(EMPTY_DRAFT)
   const [input, setInput] = useState('')
   const [isTyping, setIsTyping] = useState(false)
-  const [isQualified, setIsQualified] = useState(false)
+  const [leadSynced, setLeadSynced] = useState(false)
+  const [inlineName, setInlineName] = useState('')
+  const [inlinePhone, setInlinePhone] = useState('')
+  const [inlineError, setInlineError] = useState('')
+  const [inlineSubmitting, setInlineSubmitting] = useState(false)
+  const [showInlineContact, setShowInlineContact] = useState(false)
   const [viewportStyle, setViewportStyle] = useState<{ height?: number; top?: number }>({})
+
   const scrollEndRef = useRef<HTMLDivElement | null>(null)
   const inputRef = useRef<HTMLInputElement | null>(null)
-  const sessionIdRef = useRef<string>('')
   const lastHandoffIdRef = useRef<number | null>(null)
+  const submittedLeadKeyRef = useRef<string>('')
+  const messagesRef = useRef<ChatMessage[]>(messages)
+  const draftRef = useRef<QualificationDraft>(draft)
 
   useEffect(() => {
-    sessionIdRef.current = getOrCreateSessionId()
+    messagesRef.current = messages
+  }, [messages])
+
+  useEffect(() => {
+    draftRef.current = draft
+  }, [draft])
+
+  const syncLeadIfReady = useCallback(async (candidate: QualificationDraft, force = false) => {
+    if (!API_BASE_URL) return false
+    if (!candidate.phone || !isValidIndianMobile(candidate.phone)) return false
+
+    const normalized = normalizeIndianPhone(candidate.phone)
+    const summary = buildRequirementSummary(candidate)
+    const key = `${candidate.name.trim()}|${normalized}|${candidate.budget.trim()}|${candidate.event_date.trim()}`
+    if (!force && submittedLeadKeyRef.current === key) return true
+
+    try {
+      const res = await postCoreEngineLead({
+        name: candidate.name || null,
+        phone: normalized,
+        budget: candidate.budget || null,
+        timeline: candidate.event_date || null,
+        requirement_summary: summary,
+      })
+      submittedLeadKeyRef.current = key
+      setLeadSynced(true)
+      setShowInlineContact(false)
+      return res.status === 'accepted' || res.deduplicated === true || res.status !== 'error'
+    } catch {
+      return false
+    }
   }, [])
 
-  // Refined Estimator -> Concierge handoff: compact Estimate Summary Card (no echoing yellow text wall!)
+  const mergeExtractedLead = useCallback(
+    (current: QualificationDraft, extracted?: ExtractedLead | null): QualificationDraft => {
+      if (!extracted) return current
+      return {
+        ...current,
+        name: extracted.name?.trim() || current.name,
+        phone: extracted.phone?.trim() || current.phone,
+        budget: extracted.budget?.trim() || current.budget,
+        event_date: extracted.timeline?.trim() || current.event_date,
+        requirement_summary: extracted.requirement_summary?.trim() || current.requirement_summary,
+      }
+    },
+    [],
+  )
+
+  const sendLiveChat = useCallback(
+    async (
+      messageText: string,
+      baseDraft: QualificationDraft,
+      historyMessages: ChatMessage[],
+      estimateCard?: EstimateSnapshotCard,
+    ) => {
+      setIsTyping(true)
+      const historyTurns: ChatTurn[] = historyMessages
+        .filter((m) => m.id !== 'welcome')
+        .map((m) => ({ role: m.role, content: m.text }))
+
+      try {
+        const data = await postCoreEngineChat(messageText, historyTurns)
+        const updatedDraft = mergeExtractedLead(baseDraft, data.extracted_lead)
+        setDraft(updatedDraft)
+        if (updatedDraft.name && !inlineName) setInlineName(updatedDraft.name)
+        if (updatedDraft.phone && !inlinePhone) setInlinePhone(updatedDraft.phone)
+
+        const isStaticFallback = data.fallback_used === 'whatsapp_static'
+        const fallbackWa = data.whatsapp_fallback_url || buildOmegaWhatsAppFallback(buildRequirementSummary(updatedDraft))
+
+        if (data.ask_for_contact && !updatedDraft.phone) {
+          setShowInlineContact(true)
+        }
+
+        const replyText =
+          data.reply?.trim() ||
+          'Thank you for sharing your details. You can connect directly with our senior producer on WhatsApp below.'
+
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `a_${Date.now()}`,
+            role: 'assistant',
+            text: replyText,
+            estimateCard,
+            leadScore: data.lead_score ?? null,
+            whatsappUrl: isStaticFallback ? fallbackWa : undefined,
+            showContactBar: Boolean(data.ask_for_contact && !updatedDraft.phone),
+          },
+        ])
+
+        if (updatedDraft.phone && isValidIndianMobile(updatedDraft.phone)) {
+          await syncLeadIfReady(updatedDraft)
+        }
+      } catch {
+        // When VITE_API_BASE_URL IS set, do NOT silently switch to fake local script — show clean WhatsApp fallback
+        const fallbackWa = buildOmegaWhatsAppFallback(buildRequirementSummary(baseDraft))
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `a_err_${Date.now()}`,
+            role: 'assistant',
+            text: 'Our live concierge desk is momentarily busy. Tap below to send your event brief directly to our Asansol planners on WhatsApp.',
+            estimateCard,
+            whatsappUrl: fallbackWa,
+          },
+        ])
+      } finally {
+        setIsTyping(false)
+      }
+    },
+    [inlineName, inlinePhone, mergeExtractedLead, syncLeadIfReady],
+  )
+
+  // Estimator -> Concierge handoff (renders compact Estimate Card + sends live /chat turn when configured)
   useEffect(() => {
     if (!pendingHandoff || lastHandoffIdRef.current === pendingHandoff.id) return
     lastHandoffIdRef.current = pendingHandoff.id
 
+    const card: EstimateSnapshotCard = {
+      eventType: pendingHandoff.eventType,
+      guestCount: pendingHandoff.guestCount,
+      city: pendingHandoff.city,
+      eventDate: pendingHandoff.eventDate,
+      estimateRange: pendingHandoff.estimateRange,
+    }
+
     const prefilledDraft: QualificationDraft = {
+      name: '',
       event_type: pendingHandoff.eventType,
       event_date: pendingHandoff.eventDate,
       city: pendingHandoff.city,
       guest_count: pendingHandoff.guestCount,
       budget: pendingHandoff.estimateRange,
       phone: '',
+      requirement_summary: `Estimator handoff: ${pendingHandoff.eventType}, ${pendingHandoff.guestCount} guests, ${pendingHandoff.tier}, ${pendingHandoff.city}, est. ${pendingHandoff.estimateRange}`,
     }
 
-    const followUp = pendingHandoff.eventDate
-      ? 'Got your estimate details above. Share your 10-digit WhatsApp / mobile number and our senior producer will confirm availability and send an itemized proposal.'
-      : 'Got your estimate details above. Which tentative date or month are you targeting?'
-
     setDraft(prefilledDraft)
-    setIsQualified(false)
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `a_handoff_${pendingHandoff.id}`,
-        role: 'assistant',
-        text: followUp,
-        estimateCard: {
-          eventType: pendingHandoff.eventType,
-          guestCount: pendingHandoff.guestCount,
-          city: pendingHandoff.city,
-          eventDate: pendingHandoff.eventDate,
-          estimateRange: pendingHandoff.estimateRange,
-        },
-      },
-    ])
+    setLeadSynced(false)
     consumeHandoff()
+
+    if (API_BASE_URL) {
+      const handoffPrompt = `Estimator summary: ${pendingHandoff.eventType}, ${pendingHandoff.guestCount} guests, ${pendingHandoff.tier} tier in ${pendingHandoff.city}${pendingHandoff.eventDate ? `, target date ${pendingHandoff.eventDate}` : ''}, estimated range ${pendingHandoff.estimateRange}. Please acknowledge these details and ask only for the next missing detail.`
+      void sendLiveChat(handoffPrompt, prefilledDraft, messagesRef.current, card)
+    } else {
+      const followUp = pendingHandoff.eventDate
+        ? 'Got your estimate details above. Share your 10-digit WhatsApp / mobile number and our senior producer will confirm availability and send an itemized proposal.'
+        : 'Got your estimate details above. Which tentative date or month are you targeting?'
+
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `a_handoff_${pendingHandoff.id}`,
+          role: 'assistant',
+          text: followUp,
+          estimateCard: card,
+        },
+      ])
+    }
+
     window.setTimeout(() => inputRef.current?.focus(), 250)
-  }, [pendingHandoff, consumeHandoff])
+  }, [pendingHandoff, consumeHandoff, sendLiveChat])
 
   useEffect(() => {
     if (!isOpen) return
     scrollEndRef.current?.scrollIntoView({ behavior: shouldReduce ? 'auto' : 'smooth' })
-  }, [messages, isTyping, isOpen, shouldReduce])
+  }, [messages, isTyping, isOpen, shouldReduce, showInlineContact])
 
   useEffect(() => {
     if (!isOpen) return
@@ -328,28 +469,6 @@ export function OmegaConcierge() {
     }
   }, [isOpen])
 
-  const submitLeadToBackend = useCallback(async (lead: QualificationDraft) => {
-    if (!API_BASE_URL) return
-    try {
-      await fetch(`${API_BASE_URL}/submit-lead`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          client_id: 'omega_events',
-          source: 'ai_concierge',
-          event_type: lead.event_type,
-          event_date: lead.event_date,
-          city: lead.city,
-          guest_count: lead.guest_count,
-          budget_range: lead.budget,
-          phone: normalizeIndianPhone(lead.phone),
-        }),
-      })
-    } catch {
-      // Quietly fall back to WhatsApp summary card
-    }
-  }, [])
-
   const sendMessage = useCallback(
     async (rawText: string) => {
       const text = rawText.trim()
@@ -360,58 +479,20 @@ export function OmegaConcierge() {
         role: 'user',
         text,
       }
-      setMessages((prev) => [...prev, userMsg])
+      const nextHistory = [...messagesRef.current, userMsg]
+      setMessages(nextHistory)
       setInput('')
-      setIsTyping(true)
 
+      // Live Core Engine path whenever VITE_API_BASE_URL is configured
       if (API_BASE_URL) {
-        const controller = new AbortController()
-        const timer = window.setTimeout(() => controller.abort(), 5000)
-        try {
-          const response = await fetch(`${API_BASE_URL}/chat`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            signal: controller.signal,
-            body: JSON.stringify({
-              client_id: 'omega_events',
-              session_id: sessionIdRef.current,
-              message: text,
-              draft,
-              history: messages.map((m) => ({ role: m.role, content: m.text })),
-            }),
-          })
-          window.clearTimeout(timer)
-          if (response.ok) {
-            const data = (await response.json()) as {
-              reply?: string
-              qualified?: boolean
-              lead?: Partial<QualificationDraft>
-            }
-            if (data.reply) {
-              if (data.lead) {
-                setDraft((prev) => ({ ...prev, ...data.lead }))
-              }
-              setMessages((prev) => [
-                ...prev,
-                {
-                  id: `a_${Date.now()}`,
-                  role: 'assistant',
-                  text: data.reply as string,
-                  isSummary: Boolean(data.qualified),
-                },
-              ])
-              if (data.qualified) setIsQualified(true)
-              setIsTyping(false)
-              return
-            }
-          }
-        } catch {
-          window.clearTimeout(timer)
-        }
+        await sendLiveChat(text, draftRef.current, messagesRef.current)
+        return
       }
 
+      // Pure local Demo Mode ONLY when VITE_API_BASE_URL is empty
+      setIsTyping(true)
       window.setTimeout(() => {
-        const { updatedDraft, reply, qualified } = nextDemoStep(draft, text)
+        const { updatedDraft, reply, qualified } = nextDemoStep(draftRef.current, text)
         setDraft(updatedDraft)
         setMessages((prev) => [
           ...prev,
@@ -422,15 +503,59 @@ export function OmegaConcierge() {
             isSummary: qualified,
           },
         ])
-        if (qualified && !isQualified) {
-          setIsQualified(true)
-          void submitLeadToBackend(updatedDraft)
-        }
+        if (qualified) setLeadSynced(true)
         setIsTyping(false)
       }, 360)
     },
-    [draft, isQualified, isTyping, messages, submitLeadToBackend],
+    [isTyping, sendLiveChat],
   )
+
+  const handleInlineContactSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    setInlineError('')
+    if (inlineName.trim().length < 2) {
+      setInlineError('Please enter your name.')
+      return
+    }
+    if (!isValidIndianMobile(inlinePhone)) {
+      setInlineError('Enter a valid 10-digit Indian mobile number.')
+      return
+    }
+
+    const updatedDraft: QualificationDraft = {
+      ...draftRef.current,
+      name: inlineName.trim(),
+      phone: `+91 ${normalizeIndianPhone(inlinePhone)}`,
+    }
+    setDraft(updatedDraft)
+    setInlineSubmitting(true)
+
+    const ok = await syncLeadIfReady(updatedDraft, true)
+    setInlineSubmitting(false)
+
+    if (ok) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `a_saved_${Date.now()}`,
+          role: 'assistant',
+          text: `Thank you, ${updatedDraft.name}. Our senior producer has your event brief and will reach out on ${updatedDraft.phone} shortly.`,
+          isSummary: true,
+        },
+      ])
+    } else {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `a_fb_${Date.now()}`,
+          role: 'assistant',
+          text: 'Could not reach our online desk just now. Tap below to send your details straight to WhatsApp.',
+          whatsappUrl: buildOmegaWhatsAppFallback(buildRequirementSummary(updatedDraft)),
+        },
+      ])
+      setShowInlineContact(false)
+    }
+  }
 
   const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -440,20 +565,26 @@ export function OmegaConcierge() {
   const handleReset = () => {
     setMessages([INITIAL_MESSAGE])
     setDraft(EMPTY_DRAFT)
-    setIsQualified(false)
+    setLeadSynced(false)
+    setShowInlineContact(false)
+    setInlineName('')
+    setInlinePhone('')
+    setInlineError('')
     setInput('')
+    submittedLeadKeyRef.current = ''
   }
 
   const whatsappBriefUrl = useMemo(() => {
     const lines = [
       'Hi Omega Events team, I qualified my event via the Omega Event Concierge:',
+      draft.name ? `• Name: ${draft.name}` : '',
       `• Event Type: ${draft.event_type || 'Not specified'}`,
       `• Target Date: ${draft.event_date || 'Flexible'}`,
       `• City: ${draft.city || 'Asansol / Durgapur / Kolkata'}`,
       `• Guests: ${draft.guest_count || 'TBD'}`,
       `• Budget / Estimate: ${draft.budget || 'Not decided yet'}`,
       `• Phone: ${draft.phone || 'Not shared'}`,
-    ]
+    ].filter(Boolean)
     return buildWhatsAppUrl(BRAND.whatsappDigits, lines.join('\n'))
   }, [draft])
 
@@ -461,7 +592,7 @@ export function OmegaConcierge() {
 
   return (
     <>
-      {/* Refined compact circular Champagne Gold icon button (52×52px) */}
+      {/* Compact circular Champagne Gold launcher (52×52px) */}
       <AnimatePresence>
         {!isOpen ? (
           <motion.div
@@ -472,7 +603,6 @@ export function OmegaConcierge() {
             transition={{ duration: 0.22, ease: LUXURY_EASE }}
             className="group fixed bottom-[72px] right-3.5 z-40 md:bottom-6 md:right-6"
           >
-            {/* Desktop hover-only tooltip */}
             <span
               aria-hidden="true"
               className="pointer-events-none absolute right-[60px] top-1/2 hidden -translate-y-1/2 whitespace-nowrap rounded-sm border border-[rgba(212,175,55,0.38)] bg-[#16151C] px-3 py-1.5 text-xs font-medium text-[#FAF7F2] opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100 md:block"
@@ -494,7 +624,7 @@ export function OmegaConcierge() {
         ) : null}
       </AnimatePresence>
 
-      {/* Chat Drawer — Full-viewport on <640px, refined Midnight docked panel on desktop */}
+      {/* Chat Drawer */}
       <AnimatePresence>
         {isOpen ? (
           <motion.aside
@@ -511,7 +641,7 @@ export function OmegaConcierge() {
                 ? { height: `${viewportStyle.height}px`, top: `${viewportStyle.top ?? 0}px` }
                 : undefined
             }
-            className="fixed inset-0 z-[60] flex flex-col overflow-hidden border border-[rgba(212,175,55,0.32)] bg-[#16151C] text-[#FAF7F2] shadow-[0_24px_80px_rgba(0,0,0,0.65)] sm:inset-auto sm:bottom-6 sm:right-6 sm:h-[560px] sm:max-h-[calc(100svh-3rem)] sm:w-[385px] sm:rounded-sm"
+            className="fixed inset-0 z-[60] flex flex-col overflow-hidden border border-[rgba(212,175,55,0.32)] bg-[#16151C] text-[#FAF7F2] shadow-[0_24px_80px_rgba(0,0,0,0.65)] sm:inset-auto sm:bottom-6 sm:right-6 sm:h-[580px] sm:max-h-[calc(100svh-3rem)] sm:w-[390px] sm:rounded-sm"
           >
             <header className="flex shrink-0 items-center justify-between border-b border-[rgba(212,175,55,0.22)] bg-[#121117] px-4 py-3.5">
               <div className="flex items-center gap-3">
@@ -574,37 +704,61 @@ export function OmegaConcierge() {
                       {msg.text}
                     </div>
 
+                    {msg.whatsappUrl ? (
+                      <a
+                        href={msg.whatsappUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 rounded-sm bg-[#D4AF37] px-3.5 py-2 text-xs font-semibold text-[#16151C] transition-colors hover:bg-[#E5C558]"
+                      >
+                        <MessageCircle className="size-3.5" />
+                        Continue on WhatsApp
+                      </a>
+                    ) : null}
+
                     {msg.isSummary ? (
                       <div className="w-full rounded-sm border border-[#D4AF37]/40 bg-[#211F2A] p-3.5 text-xs">
                         <div className="mb-2 flex items-center gap-2 font-semibold text-[#D4AF37]">
                           <CheckCircle2 className="size-4 shrink-0" />
-                          <span>Brief Qualified</span>
+                          <span>{leadSynced ? 'Brief Sent to Production Desk' : 'Brief Qualified'}</span>
                         </div>
                         <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11px]">
-                          <div>
-                            <dt className="text-[#C6BFB3]">Event</dt>
-                            <dd className="text-[#FAF7F2]">{draft.event_type}</dd>
-                          </div>
-                          <div>
-                            <dt className="text-[#C6BFB3]">Date</dt>
-                            <dd className="text-[#FAF7F2]">{draft.event_date}</dd>
-                          </div>
-                          <div>
-                            <dt className="text-[#C6BFB3]">City</dt>
-                            <dd className="text-[#FAF7F2]">{draft.city}</dd>
-                          </div>
-                          <div>
-                            <dt className="text-[#C6BFB3]">Guests</dt>
-                            <dd className="text-[#FAF7F2]">{draft.guest_count}</dd>
-                          </div>
-                          <div>
-                            <dt className="text-[#C6BFB3]">Budget</dt>
-                            <dd className="text-[#FAF7F2]">{draft.budget}</dd>
-                          </div>
-                          <div>
-                            <dt className="text-[#C6BFB3]">Phone</dt>
-                            <dd className="text-[#FAF7F2]">{draft.phone}</dd>
-                          </div>
+                          {draft.name ? (
+                            <div>
+                              <dt className="text-[#C6BFB3]">Name</dt>
+                              <dd className="text-[#FAF7F2]">{draft.name}</dd>
+                            </div>
+                          ) : null}
+                          {draft.event_type ? (
+                            <div>
+                              <dt className="text-[#C6BFB3]">Event</dt>
+                              <dd className="text-[#FAF7F2]">{draft.event_type}</dd>
+                            </div>
+                          ) : null}
+                          {draft.event_date ? (
+                            <div>
+                              <dt className="text-[#C6BFB3]">Date</dt>
+                              <dd className="text-[#FAF7F2]">{draft.event_date}</dd>
+                            </div>
+                          ) : null}
+                          {draft.city ? (
+                            <div>
+                              <dt className="text-[#C6BFB3]">City</dt>
+                              <dd className="text-[#FAF7F2]">{draft.city}</dd>
+                            </div>
+                          ) : null}
+                          {draft.budget ? (
+                            <div>
+                              <dt className="text-[#C6BFB3]">Budget</dt>
+                              <dd className="text-[#FAF7F2]">{draft.budget}</dd>
+                            </div>
+                          ) : null}
+                          {draft.phone ? (
+                            <div>
+                              <dt className="text-[#C6BFB3]">Phone</dt>
+                              <dd className="text-[#FAF7F2]">{draft.phone}</dd>
+                            </div>
+                          ) : null}
                         </dl>
                         <div className="mt-3 flex gap-2">
                           <a
@@ -629,6 +783,54 @@ export function OmegaConcierge() {
                   </div>
                 )
               })}
+
+              {/* Crisp inline contact capture strip when backend signals ask_for_contact */}
+              {showInlineContact && !leadSynced ? (
+                <form
+                  onSubmit={handleInlineContactSubmit}
+                  className="flex flex-col gap-2 rounded-sm border border-[rgba(212,175,55,0.36)] bg-[#211F2A] p-3"
+                >
+                  <p className="text-[11px] font-semibold tracking-wide text-[#D4AF37]">
+                    SHARE FOR CALLBACK &amp; AVAILABILITY
+                  </p>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <input
+                      type="text"
+                      value={inlineName}
+                      onChange={(e) => setInlineName(e.target.value)}
+                      placeholder="Your name"
+                      aria-label="Your name"
+                      className="h-9 rounded-sm border border-[rgba(250,247,242,0.18)] bg-[#16151C] px-2.5 text-xs text-[#FAF7F2] placeholder:text-[#8E887E] focus:border-[#D4AF37] focus:outline-none"
+                    />
+                    <input
+                      type="tel"
+                      inputMode="tel"
+                      value={inlinePhone}
+                      onChange={(e) => setInlinePhone(e.target.value)}
+                      placeholder="10-digit WhatsApp no."
+                      aria-label="WhatsApp or mobile number"
+                      className="h-9 rounded-sm border border-[rgba(250,247,242,0.18)] bg-[#16151C] px-2.5 text-xs text-[#FAF7F2] placeholder:text-[#8E887E] focus:border-[#D4AF37] focus:outline-none"
+                    />
+                  </div>
+                  {inlineError ? (
+                    <p className="text-[11px] text-[#f0807d]">{inlineError}</p>
+                  ) : null}
+                  <button
+                    type="submit"
+                    disabled={inlineSubmitting}
+                    className="inline-flex h-9 items-center justify-center gap-1.5 rounded-sm bg-[#D4AF37] text-xs font-semibold text-[#16151C] transition-colors hover:bg-[#E5C558] disabled:opacity-50 cursor-pointer"
+                  >
+                    {inlineSubmitting ? (
+                      <>
+                        <Loader2 className="size-3.5 animate-spin" />
+                        Saving...
+                      </>
+                    ) : (
+                      'Request Producer Callback'
+                    )}
+                  </button>
+                </form>
+              ) : null}
 
               {showStarterChips ? (
                 <div className="mt-1 flex flex-wrap gap-2">

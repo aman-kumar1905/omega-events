@@ -34,6 +34,9 @@ export interface EstimatorPrefillPayload {
   eventTypeLabel: string
   eventDate: string
   budgetRange: string
+  city?: string
+  guestCount?: string
+  estimateRange?: string
 }
 
 interface EventEstimatorProps {
@@ -128,6 +131,9 @@ export function EventEstimator({
       eventTypeLabel: selectedType.inquiryOption,
       eventDate: eventDate || '',
       budgetRange: mapLakhsToBudgetBucket(estimate.minLakhs),
+      city,
+      guestCount: selectedGuests.label,
+      estimateRange: estimate.displayRange,
     }
 
     if (onRequestProposal) {

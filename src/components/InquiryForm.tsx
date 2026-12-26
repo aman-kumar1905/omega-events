@@ -16,6 +16,10 @@ import {
 } from '@/data/omegaContent'
 import type { EstimatorPrefillPayload } from '@/components/EventEstimator'
 import { Button } from '@/components/ui/button'
+import {
+  LEAD_ENDPOINT,
+  postCoreEngineLead,
+} from '@/lib/coreEngineApi'
 import { buildWhatsAppUrl, isValidIndianMobile, normalizeIndianPhone } from '@/lib/utils'
 
 const inquirySchema = z.object({
@@ -49,9 +53,6 @@ interface InquiryFormProps {
   description?: string
 }
 
-const LEAD_ENDPOINT =
-  (import.meta.env.VITE_LEAD_ENDPOINT as string | undefined) || '/submit-lead'
-
 const COOLDOWN_MS = 3500
 
 export function InquiryForm({
@@ -61,12 +62,15 @@ export function InquiryForm({
 }: InquiryFormProps) {
   const [status, setStatus] = useState<SubmissionState>('idle')
   const [cooldownUntil, setCooldownUntil] = useState<number>(0)
+  const [fallbackUrlOverride, setFallbackUrlOverride] = useState<string | null>(null)
   const [lastSubmittedSummary, setLastSubmittedSummary] = useState<{
     name: string
     eventType: string
     phone: string
     eventDate: string
     budgetRange: string
+    city?: string
+    guestCount?: string
   } | null>(null)
 
   const {
@@ -100,15 +104,19 @@ export function InquiryForm({
     eventType: string
     eventDate?: string
     budgetRange?: string
+    city?: string
+    guestCount?: string
   }) => {
     const lines = [
       'Hi Omega Events team, I submitted an event inquiry:',
       `• Name: ${data.name}`,
       `• Phone: ${data.phone}`,
       `• Event Type: ${data.eventType}`,
+      data.city ? `• City: ${data.city}` : '',
+      data.guestCount ? `• Guests: ${data.guestCount}` : '',
       `• Date / Month: ${data.eventDate || 'Not finalized'}`,
       `• Budget Range: ${data.budgetRange || 'Not decided yet'}`,
-    ]
+    ].filter(Boolean)
     return buildWhatsAppUrl(BRAND.whatsappDigits, lines.join('\n'))
   }
 
@@ -128,43 +136,59 @@ export function InquiryForm({
       eventType: values.event_type,
       eventDate: values.event_date || '',
       budgetRange: values.budget_range || '',
+      city: prefill?.city,
+      guestCount: prefill?.guestCount,
     }
 
+    const requirementParts = [
+      `Event Type: ${values.event_type}`,
+      prefill?.city ? `City: ${prefill.city}` : 'City: Asansol / Durgapur / Kolkata (Confirm)',
+      prefill?.guestCount ? `Guests: ${prefill.guestCount}` : '',
+      prefill?.estimateRange ? `Estimator Range: ${prefill.estimateRange}` : '',
+      values.event_date ? `Timeline: ${values.event_date}` : '',
+      values.budget_range ? `Budget: ${values.budget_range}` : '',
+      'Source: Website 5-field Inquiry Form',
+    ].filter(Boolean)
+
     setLastSubmittedSummary(summary)
+    setFallbackUrlOverride(null)
     setStatus('submitting')
     setCooldownUntil(now + COOLDOWN_MS)
 
-    const controller = new AbortController()
-    const timeoutId = window.setTimeout(() => controller.abort(), 5000)
+    // When neither VITE_API_BASE_URL nor VITE_LEAD_ENDPOINT is configured, show clean WhatsApp fallback immediately
+    if (!LEAD_ENDPOINT) {
+      setStatus('error')
+      return
+    }
 
     try {
-      const response = await fetch(LEAD_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: controller.signal,
-        body: JSON.stringify({
-          client_id: 'omega_events',
-          full_name: values.full_name,
-          phone: normalizedPhone,
-          event_type: values.event_type,
-          event_date: values.event_date || null,
-          budget_range: values.budget_range || null,
-        }),
+      const response = await postCoreEngineLead({
+        name: values.full_name,
+        phone: normalizedPhone,
+        budget: values.budget_range || null,
+        timeline: values.event_date || null,
+        requirement_summary: requirementParts.join(' | '),
       })
-      if (!response.ok) throw new Error(`Server responded with ${response.status}`)
-      setStatus('success')
-      reset()
+
+      if (response.whatsapp_fallback_url) {
+        setFallbackUrlOverride(response.whatsapp_fallback_url)
+      }
+
+      if (response.status === 'accepted' || response.deduplicated === true || response.status !== 'error') {
+        setStatus('success')
+        reset()
+      } else {
+        setStatus('error')
+      }
     } catch {
       setStatus('error')
-    } finally {
-      window.clearTimeout(timeoutId)
     }
   }
 
   const isSubmitting = status === 'submitting'
 
   if (status === 'success' && lastSubmittedSummary) {
-    const waUrl = buildFallbackWhatsApp(lastSubmittedSummary)
+    const waUrl = fallbackUrlOverride || buildFallbackWhatsApp(lastSubmittedSummary)
     return (
       <div className="rounded-sm border border-[rgba(184,142,40,0.42)] bg-[#FFFFFF] p-7 text-left text-[#1A1714] shadow-[0_18px_50px_rgba(22,21,28,0.12)] sm:p-9">
         <div className="flex items-center gap-3 text-[#9D761B]">
@@ -349,12 +373,14 @@ export function InquiryForm({
           <div className="flex items-start gap-2.5 text-xs leading-relaxed text-[#1A1714]">
             <AlertCircle className="mt-0.5 size-4 shrink-0 text-[#9D761B]" />
             <span>
-              Online submission is temporarily unavailable. Send your details directly to our planners on WhatsApp so we can hold your inquiry right away.
+              {LEAD_ENDPOINT
+                ? 'Online submission is temporarily unavailable. Send your details directly to our planners on WhatsApp so we can hold your inquiry right away.'
+                : 'Send your completed brief directly to our planners on WhatsApp to confirm availability right away.'}
             </span>
           </div>
           <Button asChild size="default" variant="dark" className="w-full sm:w-auto">
             <a
-              href={buildFallbackWhatsApp(lastSubmittedSummary)}
+              href={fallbackUrlOverride || buildFallbackWhatsApp(lastSubmittedSummary)}
               target="_blank"
               rel="noopener noreferrer"
             >
