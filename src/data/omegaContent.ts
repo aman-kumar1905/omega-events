@@ -61,10 +61,10 @@ export const HERO_CONTENT = {
   secondaryCta: 'WhatsApp Our Planners',
   trustStrip: '13+ Years in Asansol  •  4.7★ Rated (195+ Reviews)  •  Weddings, Corporate & Celebrity Production',
   ctaTrustLine: 'Est. 2013 • 4.7★ (195+ Reviews) • Transparent Itemized Quotes • Direct Senior Producer Call',
-  // Verified HTTP 200 image/webp, 232.6 kB (under 250 kB target)
+  // Verified HTTP 200 image/webp, 206.4 kB — soaring warm golden chandelier & floral gala hall
   heroImage:
-    'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&fm=webp&w=1600&h=900&q=46',
-  heroImageAlt: 'Grand illuminated banquet hall prepared for a luxury evening gala and wedding reception',
+    'https://images.unsplash.com/photo-1712314947761-a8d718bd8c32?auto=format&fit=crop&fm=webp&w=1600&h=900&q=40',
+  heroImageAlt: 'Grand golden chandelier banquet hall with floral arches prepared for a luxury Indian wedding gala',
 } as const
 
 export const PROOF_BAR_ITEMS = [
@@ -150,10 +150,10 @@ export const SERVICE_VERTICALS: ServiceVertical[] = [
     idealFor: 'Sangeet after-parties, NYE club nights, 25th/50th birthdays & anniversaries',
     leadTime: '2 – 4 weeks typical turnaround',
     shortLeadTime: '2–4 wk lead time',
-    // Verified HTTP 200 image/webp, 163.3 kB
+    // Verified HTTP 200 image/webp, 119.7 kB — warm amber/gold beams over celebrating crowd
     image:
-      'https://images.unsplash.com/photo-1574155376612-bfa4ed8aabfd?auto=format&fit=crop&fm=webp&w=1200&h=900&q=74',
-    imageAlt: 'DJ console and crowd immersed in dramatic nocturnal club stage lighting',
+      'https://images.unsplash.com/photo-1598387993281-cecf8b71a8f8?auto=format&fit=crop&fm=webp&w=1200&h=900&q=74',
+    imageAlt: 'Upscale DJ console and cheering night crowd under warm golden stage beams',
     estimatorDefaultType: 'dj_party',
   },
   {
@@ -175,10 +175,10 @@ export const SERVICE_VERTICALS: ServiceVertical[] = [
     idealFor: 'Annual award nights, dealer meets, conferences & product launches',
     leadTime: '3 – 4 weeks typical turnaround',
     shortLeadTime: '3–4 wk lead time',
-    // Verified HTTP 200 image/webp, 173.2 kB
+    // Verified HTTP 200 image/webp, 149.5 kB — clean architectural wooden conference ballroom
     image:
-      'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&fm=webp&w=1200&h=900&q=74',
-    imageAlt: 'Dark moody corporate keynote gala stage illuminated by precision spotlights',
+      'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&fm=webp&w=1200&h=900&q=74',
+    imageAlt: 'Architectural corporate conference ballroom with wide presentation screens and round banquet seating',
     estimatorDefaultType: 'corporate',
   },
   {
@@ -225,10 +225,10 @@ export const SERVICE_VERTICALS: ServiceVertical[] = [
     idealFor: 'Headliner nights, celebrity sangeet appearances & flagship brand reveals',
     leadTime: '2 – 6 months based on artist calendar availability',
     shortLeadTime: '2–6 mo lead time',
-    // Verified HTTP 200 image/webp, 45.9 kB
+    // Verified HTTP 200 image/webp, 76.3 kB — live vocalist under golden concert spotlight
     image:
-      'https://images.unsplash.com/photo-1453090927415-5f45085b65c0?auto=format&fit=crop&fm=webp&w=1200&h=900&q=74',
-    imageAlt: 'Stage microphone illuminated by a dramatic spotlight during a live headliner show',
+      'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&fm=webp&w=1200&h=900&q=74',
+    imageAlt: 'Live vocalist performing passionately under a golden concert spotlight with atmospheric haze',
     estimatorDefaultType: 'celebrity',
   },
   {
@@ -250,10 +250,10 @@ export const SERVICE_VERTICALS: ServiceVertical[] = [
     idealFor: 'Resort weddings, Shantiniketan weekends, exhibitions & mall activations',
     leadTime: '4 – 12 weeks depending on venue & fabrication scope',
     shortLeadTime: '4–12 wk lead time',
-    // Verified HTTP 200 image/webp, 161.9 kB
+    // Verified HTTP 200 image/webp, 204.6 kB — soaring warm string-lit destination pavilion hall
     image:
-      'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&fm=webp&w=1200&h=900&q=74',
-    imageAlt: 'Evening destination resort courtyard dressed with golden architectural lights and dining',
+      'https://images.unsplash.com/photo-1510076857177-7470076d4098?auto=format&fit=crop&fm=webp&w=1200&h=900&q=72',
+    imageAlt: 'Warm golden destination pavilion draped with fairy lights and grand chandelier for a luxury weekend wedding',
     estimatorDefaultType: 'destination',
   },
 ]
@@ -283,6 +283,7 @@ export const ESTIMATOR_EVENT_TYPES: {
   id: EstimatorEventType
   label: string
   subtitle: string
+  typicallyCovers: string
   baseMin: number
   baseMax: number
   inquiryOption: string
@@ -291,6 +292,7 @@ export const ESTIMATOR_EVENT_TYPES: {
     id: 'wedding',
     label: 'Luxury Wedding / Sangeet',
     subtitle: 'Haldi, mehendi, mandap, reception & open-ground build',
+    typicallyCovers: 'Architectural mandap, Haldi/Mehendi florals, Sangeet AV & show-day hospitality desks',
     baseMin: 3.2,
     baseMax: 5.5,
     inquiryOption: 'Luxury Wedding / Multi-Day Celebration',
@@ -299,6 +301,7 @@ export const ESTIMATOR_EVENT_TYPES: {
     id: 'dj_party',
     label: 'DJ Night / Private Party',
     subtitle: 'After-party, cocktail night, birthday or anniversary',
+    typicallyCovers: 'Custom DJ console, club-grade subwoofer rig, warm kinetic beams & lounge bar styling',
     baseMin: 1.5,
     baseMax: 2.8,
     inquiryOption: 'DJ Night / Cocktail / Private Party',
@@ -307,6 +310,7 @@ export const ESTIMATOR_EVENT_TYPES: {
     id: 'corporate',
     label: 'Corporate Gala / Dealer Meet',
     subtitle: 'Award night, conference, launch & P2/P3 LED wall',
+    typicallyCovers: 'Wide LED backdrop, redundant keynote audio, branded registration & stage show-calling',
     baseMin: 2.4,
     baseMax: 4.2,
     inquiryOption: 'Corporate Gala / Dealer Meet',
@@ -315,6 +319,7 @@ export const ESTIMATOR_EVENT_TYPES: {
     id: 'concert',
     label: 'Live Concert / College Fest',
     subtitle: 'Puja mega night, line-array sound & truss rig',
+    typicallyCovers: 'Line-array PA, full box-truss beam rig, silent DG sync, barricades & monitor desk',
     baseMin: 3.0,
     baseMax: 5.0,
     inquiryOption: 'Live Concert / College Fest / Cultural Show',
@@ -323,6 +328,7 @@ export const ESTIMATOR_EVENT_TYPES: {
     id: 'celebrity',
     label: 'Celebrity / Artist Show',
     subtitle: 'Playback singers, live bands, riders & VIP security',
+    typicallyCovers: 'Direct artist contract, tech rider execution, green-room security & VIP transit desk',
     baseMin: 5.5,
     baseMax: 9.2,
     inquiryOption: 'Celebrity / Artist & Band Management',
@@ -331,6 +337,7 @@ export const ESTIMATOR_EVENT_TYPES: {
     id: 'destination',
     label: 'Destination / Brand Event',
     subtitle: 'Shantiniketan/Kolkata resorts, expos & mall activations',
+    typicallyCovers: 'Outstation vendor routing, custom pavilion/stall build, guest kits & on-site supervision',
     baseMin: 4.0,
     baseMax: 7.0,
     inquiryOption: 'Destination Event / Brand Activation',
@@ -561,17 +568,17 @@ export const PORTFOLIO_ITEMS: PortfolioItem[] = [
   // ── DJ & Private Parties (3) ─────────────────────────────
   {
     id: 'club-dj-spotlight-set',
-    title: 'Late-Night DJ Console & Kinetic Lights',
+    title: 'Late-Night DJ Console & Golden Beams',
     category: 'DJ & Private Parties',
     location: 'Raniganj',
     year: '2025',
     scale: '600 Guests',
     summary:
-      'Custom elevated DJ booth, synchronized haze and beam programming, low-end subwoofer array, and seamless transition from dinner to peak dance hours.',
-    scope: ['Custom DJ Booth', 'Kinetic Beam FX', 'Audio Technician Desk'],
+      'Custom elevated DJ booth, synchronized amber beam choreography, low-end subwoofer array, and seamless transition from dinner to peak dance hours.',
+    scope: ['Custom DJ Booth', 'Golden Beam FX', 'Audio Technician Desk'],
     image:
-      'https://images.unsplash.com/photo-1574155376612-bfa4ed8aabfd?auto=format&fit=crop&fm=webp&w=1200&h=900&q=74',
-    imageAlt: 'DJ console and crowd immersed in dramatic nocturnal club stage lighting',
+      'https://images.unsplash.com/photo-1598387993281-cecf8b71a8f8?auto=format&fit=crop&fm=webp&w=1200&h=900&q=74',
+    imageAlt: 'Elevated DJ console and celebrating crowd under warm golden stage beams',
     demoAssetNote: 'Demo imagery — replace with verified DJ night photo on launch.',
   },
   {
@@ -582,11 +589,11 @@ export const PORTFOLIO_ITEMS: PortfolioItem[] = [
     year: '2025',
     scale: '420 Guests',
     summary:
-      'Moody open-air cocktail lounge paired with sculpted warm lighting, curated DJ showcase, and custom bar frontage built for late-night celebration.',
-    scope: ['Cocktail Lounge Decor', 'Lighting Design', 'DJ & Sound Rig'],
+      'Soaring warm pavilion cocktail lounge paired with sculpted chandelier lighting, curated DJ showcase, and custom bar frontage built for late-night celebration.',
+    scope: ['Cocktail Pavilion Decor', 'Warm Lighting Design', 'DJ & Sound Rig'],
     image:
-      'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&fm=webp&w=1200&h=900&q=74',
-    imageAlt: 'Golden evening cocktail courtyard decorated with warm string lights',
+      'https://images.unsplash.com/photo-1510076857177-7470076d4098?auto=format&fit=crop&fm=webp&w=1200&h=900&q=72',
+    imageAlt: 'Warm golden fairy-lit pavilion hall dressed for a luxury cocktail after-party',
     demoAssetNote: 'Demo imagery — replace with verified sangeet after-party photo on launch.',
   },
   {
@@ -597,11 +604,11 @@ export const PORTFOLIO_ITEMS: PortfolioItem[] = [
     year: '2024',
     scale: '500 Guests',
     summary:
-      'Full club-night sound takeover featuring headliner DJ set, intelligent beam choreography, midnight FX cues, and structured VIP entry flow.',
+      'Full club-night sound takeover featuring headliner DJ set, warm amber spotlight washes, midnight FX cues, and structured VIP entry flow.',
     scope: ['Headliner DJ Desk', 'VIP Table Zones', 'Midnight Show FX'],
     image:
       'https://images.unsplash.com/photo-1577648884063-1d3d1477b8a7?auto=format&fit=crop&fm=webp&w=1200&h=900&q=74',
-    imageAlt: 'Nightclub crowd dancing under atmospheric blue and gold DJ spotlights',
+    imageAlt: 'Nightclub crowd dancing under atmospheric amber and gold spotlights',
     demoAssetNote: 'Demo imagery — replace with verified NYE event photo on launch.',
   },
 
@@ -617,8 +624,8 @@ export const PORTFOLIO_ITEMS: PortfolioItem[] = [
       'Precision keynote auditorium setup with wide LED fascia, dual backup mic channels, stage wash choreography, and delegate registration desk.',
     scope: ['LED Video Wall', 'Keynote Audio Rig', 'Run-of-Show Command'],
     image:
-      'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&fm=webp&w=1200&h=900&q=74',
-    imageAlt: 'Packed corporate conference auditorium illuminated by dark blue stage lights',
+      'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&fm=webp&w=1200&h=900&q=74',
+    imageAlt: 'Architectural corporate conference ballroom with dual wide screens and round gala tables',
     demoAssetNote: 'Demo imagery — replace with verified Durgapur corporate event photo on launch.',
   },
   {
@@ -629,26 +636,26 @@ export const PORTFOLIO_ITEMS: PortfolioItem[] = [
     year: '2025',
     scale: '550 Attendees',
     summary:
-      'Turnkey launch stage uniting dramatic overhead truss lighting, widescreen reveal projection, executive keynotes, and seated gala dining.',
-    scope: ['Product Reveal Cueing', 'Truss & LED Build', 'Hospitality Coordination'],
+      'Turnkey launch stage uniting dramatic overhead lighting, crisp keynote audio engineering, executive stage cueing, and seated gala dining.',
+    scope: ['Product Reveal Cueing', 'Conference Audio Tech', 'Hospitality Coordination'],
     image:
-      'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&fm=webp&w=1200&h=900&q=74',
-    imageAlt: 'Corporate keynote presentation on a dark trussed auditorium LED stage',
+      'https://images.unsplash.com/photo-1475721027785-f74eccf877e2?auto=format&fit=crop&fm=webp&w=1200&h=900&q=74',
+    imageAlt: 'Close-up keynote microphone overlooking a warmly lit corporate audience hall',
     demoAssetNote: 'Demo imagery — replace with verified dealer meet photo on launch.',
   },
   {
     id: 'kolkata-brand-activation',
-    title: 'Executive Townhall & Brand Pavilion',
+    title: 'Executive Townhall & Brand Summit',
     category: 'Corporate & Launches',
     location: 'Kolkata',
     year: '2024',
     scale: '380 Attendees',
     summary:
-      'High-impact exhibition pavilion and panel evening engineered for sharp audio clarity, branded stage geometry, and rapid single-day turnaround.',
-    scope: ['Brand Pavilion Build', 'Panel Audio Tech', 'Rapid Load-In Crew'],
+      'High-impact auditorium summit and panel evening engineered for sharp audio clarity, branded stage geometry, and rapid single-day turnaround.',
+    scope: ['Stage Branding Build', 'Panel Audio Tech', 'Rapid Load-In Crew'],
     image:
-      'https://images.unsplash.com/photo-1507676184212-d03ab07a01bf?auto=format&fit=crop&fm=webp&w=1200&h=900&q=74',
-    imageAlt: 'Architectural stage spotlighting prepared for an executive corporate evening',
+      'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&fm=webp&w=1200&h=900&q=74',
+    imageAlt: 'Corporate summit auditorium filled with delegates under architectural spotlighting',
     demoAssetNote: 'Demo imagery — replace with verified Kolkata corporate photo on launch.',
   },
 
@@ -664,8 +671,8 @@ export const PORTFOLIO_ITEMS: PortfolioItem[] = [
       'Open-air concert rig with full box-truss beam lighting, balanced acoustic throw across the lawn, live band backline, and crowd safety barricading.',
     scope: ['Line-Array Sound', 'Box-Truss Lighting', 'Barricade & Power Grid'],
     image:
-      'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&fm=webp&w=1200&h=900&q=74',
-    imageAlt: 'High-energy concert stage with glowing warm spotlights and packed night crowd',
+      'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&fm=webp&w=1200&h=900&q=74',
+    imageAlt: 'High-energy concert stage glowing with golden beams above a packed open-air crowd',
     demoAssetNote: 'Demo imagery — replace with verified concert photo on launch.',
   },
   {
@@ -679,8 +686,8 @@ export const PORTFOLIO_ITEMS: PortfolioItem[] = [
       'Full artist booking and rider fulfillment including airport hospitality, dedicated green-room security, monitor engineering, and press coordination.',
     scope: ['Artist Desk & Contract', 'Technical Rider Execution', 'VIP Backstage Security'],
     image:
-      'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&fm=webp&w=1200&h=900&q=74',
-    imageAlt: 'Live vocalist performing under golden overhead concert spotlights',
+      'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&fm=webp&w=1200&h=900&q=74',
+    imageAlt: 'Live vocalist performing under a golden spotlight with celebratory stage haze',
     demoAssetNote: 'Demo imagery — replace with verified headliner night photo on launch.',
   },
   {
@@ -694,8 +701,8 @@ export const PORTFOLIO_ITEMS: PortfolioItem[] = [
       'High-output open-ground festival production pairing concert beam arrays, dual digital consoles, artist green rooms, and rapid band changeovers.',
     scope: ['Live Band Backline', 'Concert Beam Array', 'Stage Command Desk'],
     image:
-      'https://images.unsplash.com/photo-1598387993281-cecf8b71a8f8?auto=format&fit=crop&fm=webp&w=1200&h=900&q=74',
-    imageAlt: 'Live band concert stage lit with dramatic atmospheric beams over a festival crowd',
+      'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&fm=webp&w=1200&h=900&q=74',
+    imageAlt: 'Live festival crowd silhouetted against fiery golden-red concert stage lights',
     demoAssetNote: 'Demo imagery — replace with verified college fest photo on launch.',
   },
 ]

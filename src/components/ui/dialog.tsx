@@ -40,7 +40,7 @@ const DialogContent = React.forwardRef<
       {children}
       <DialogPrimitive.Close
         aria-label="Close dialog"
-        className="absolute right-4 top-4 inline-flex size-10 items-center justify-center rounded-sm border border-[rgba(212,175,55,0.25)] bg-[#0B0B0E]/80 text-[#F7F3EB] transition-colors hover:border-[#D4AF37] hover:text-[#D4AF37] cursor-pointer"
+        className="absolute right-4 top-4 inline-flex size-10 items-center justify-center rounded-sm border border-[rgba(212,175,55,0.45)] bg-[#16151C]/86 text-[#FAF7F2] backdrop-blur-sm transition-colors hover:border-[#D4AF37] hover:text-[#D4AF37] cursor-pointer"
       >
         <X className="size-4" />
       </DialogPrimitive.Close>

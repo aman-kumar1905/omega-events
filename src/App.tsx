@@ -34,7 +34,7 @@ function ScrollManager() {
 
 function AppShell() {
   return (
-    <div className="flex min-h-screen flex-col bg-[#0B0B0E] text-[#F7F3EB]">
+    <div className="flex min-h-screen flex-col bg-[#FAF7F2] text-[#1A1714]">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-[#D4AF37] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#0B0B0E]"

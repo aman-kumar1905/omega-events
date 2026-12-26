@@ -2,13 +2,18 @@
 @import "./styles/tokens.css";
 
 @theme inline {
-  --color-obsidian: #0b0b0e;
-  --color-charcoal: #141419;
-  --color-elevated: #1c1c24;
+  --color-ivory: #faf7f2;
+  --color-champagne: #f2ece1;
+  --color-alabaster: #ffffff;
+  --color-midnight: #16151c;
+  --color-midnight-card: #211f2a;
+  --color-footer: #121117;
+  --color-espresso: #1a1714;
+  --color-taupe: #5c554b;
+  --color-gold-antique: #9d761b;
+  --color-gold-border: #b88e28;
   --color-gold: #d4af37;
   --color-gold-hover: #e5c558;
-  --color-ivory: #f7f3eb;
-  --color-stone: #b3aea4;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -41,31 +46,30 @@
 
 @layer base {
   * {
-    border-color: var(--border-subtle);
+    border-color: var(--border-warm);
   }
 
   html {
-    color-scheme: dark;
-    background-color: var(--bg-primary);
-    color: var(--text-primary);
+    color-scheme: light;
+    background-color: var(--surface-ivory);
+    color: var(--ink-espresso);
     font-family: var(--font-sans);
     scroll-padding-top: 5.5rem;
   }
 
   body {
-    background-color: var(--bg-primary);
-    color: var(--text-primary);
+    background-color: var(--surface-ivory);
+    color: var(--ink-espresso);
     font-family: var(--font-sans);
     overflow-x: clip;
   }
 
   h1, h2, h3, h4 {
     font-family: var(--font-display);
-    color: var(--text-primary);
   }
 
   :focus-visible {
-    outline: 2px solid var(--accent-primary);
+    outline: 2px solid var(--gold-antique-border);
     outline-offset: 2px;
   }
 
@@ -75,31 +79,6 @@
   }
 }
 
-/* Subtle editorial architectural hairline & dark surface textures */
 .font-display {
   font-family: var(--font-display);
-}
-
-.gold-hairline {
-  border-color: var(--border-subtle);
-}
-
-.editorial-rule {
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    rgba(212, 175, 55, 0.55) 0%,
-    rgba(212, 175, 55, 0.18) 65%,
-    rgba(212, 175, 55, 0) 100%
-  );
-}
-
-.editorial-rule-center {
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    rgba(212, 175, 55, 0) 0%,
-    rgba(212, 175, 55, 0.38) 50%,
-    rgba(212, 175, 55, 0) 100%
-  );
 }

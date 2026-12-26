@@ -10,18 +10,18 @@ export function Portfolio() {
 
   return (
     <>
-      <section className="bg-[#0B0B0E] pt-16 sm:pt-24">
+      <section className="border-b border-[rgba(184,142,40,0.22)] bg-[#F2ECE1] pb-12 pt-12 text-[#1A1714] sm:pb-14 sm:pt-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-          <div className="mb-5 flex items-center gap-3">
-            <span className="h-px w-10 bg-[#D4AF37]" aria-hidden="true" />
-            <span className="text-xs font-medium tracking-[0.2em] text-[#D4AF37]">
-              EVENT ARCHIVE — ASANSOL &amp; DURGAPUR
+          <div className="mb-4 flex items-center gap-3">
+            <span className="h-px w-10 bg-[#B88E28]" aria-hidden="true" />
+            <span className="text-xs font-semibold tracking-[0.2em] text-[#9D761B]">
+              EVENT ARCHIVE — ASANSOL, DURGAPUR &amp; KOLKATA
             </span>
           </div>
-          <h1 className="max-w-4xl font-display text-[clamp(2.5rem,5vw,4.2rem)] font-semibold leading-[1.06] text-[#F7F3EB]">
+          <h1 className="max-w-4xl font-display text-[clamp(2.25rem,5vw,4rem)] font-semibold leading-[1.06] text-[#1A1714]">
             Stages, Mandaps &amp; Live Nights Produced Under Pressure.
           </h1>
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#B3AEA4] sm:text-lg">
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#5C554B] sm:text-lg">
             Filter by category below and click any event to inspect venue scale, location, and technical production scope.
           </p>
         </div>
@@ -29,16 +29,16 @@ export function Portfolio() {
 
       <PortfolioGallery
         heading="All Productions"
-        subheading="Curated demo photography tagged for final client swap with verified Asansol & Durgapur show imagery."
+        subheading="Curated demo photography tagged for final client swap with verified West Bengal show imagery."
       />
 
-      <section className="border-t border-[rgba(212,175,55,0.2)] bg-[#141419] py-16 sm:py-20">
+      <section className="bg-[#16151C] py-14 text-[#FAF7F2] sm:py-20">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-5 sm:px-8 md:flex-row md:items-center lg:px-10">
           <div>
-            <h2 className="font-display text-3xl font-semibold text-[#F7F3EB] sm:text-4xl">
+            <h2 className="font-display text-3xl font-semibold text-[#FAF7F2] sm:text-4xl">
               Planning a wedding, summit, or concert?
             </h2>
-            <p className="mt-2 text-sm text-[#B3AEA4]">
+            <p className="mt-2 text-sm text-[#C6BFB3]">
               Check realistic production budgets in 60 seconds or message our planning desk directly.
             </p>
           </div>

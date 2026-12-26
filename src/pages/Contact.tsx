@@ -18,52 +18,51 @@ export function Contact() {
     <>
       <section
         id="inquiry"
-        className="scroll-mt-24 bg-[#0B0B0E] pb-20 pt-16 sm:pb-24 sm:pt-24"
+        className="scroll-mt-24 bg-[#FAF7F2] pb-16 pt-12 text-[#1A1714] sm:pb-24 sm:pt-20"
       >
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start">
-            {/* Left: Asansol Office Details & Direct CTAs */}
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
             <div className="lg:col-span-5">
-              <div className="mb-5 flex items-center gap-3">
-                <span className="h-px w-10 bg-[#D4AF37]" aria-hidden="true" />
-                <span className="text-xs font-medium tracking-[0.2em] text-[#D4AF37]">
+              <div className="mb-4 flex items-center gap-3">
+                <span className="h-px w-10 bg-[#B88E28]" aria-hidden="true" />
+                <span className="text-xs font-semibold tracking-[0.2em] text-[#9D761B]">
                   BOOK YOUR DATE
                 </span>
               </div>
-              <h1 className="font-display text-[clamp(2.4rem,4.6vw,3.9rem)] font-semibold leading-[1.06] text-[#F7F3EB]">
+              <h1 className="font-display text-[clamp(2.25rem,4.6vw,3.8rem)] font-semibold leading-[1.06] text-[#1A1714]">
                 Speak Directly With Our Senior Producer.
               </h1>
-              <p className="mt-5 text-base leading-relaxed text-[#B3AEA4]">
+              <p className="mt-4 text-sm leading-relaxed text-[#5C554B] sm:text-base">
                 Whether you are locking a winter wedding date, scheduling an industrial gala in Durgapur, or booking a playback headliner, we review venue specs before quoting a single rupee.
               </p>
 
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
-                <Button asChild size="lg">
+              <div className="mt-7 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
+                <Button asChild size="lg" variant="dark">
                   <a
                     href={DEFAULT_WHATSAPP_URL}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    <MessageCircle data-icon="inline-start" />
+                    <MessageCircle data-icon="inline-start" className="text-[#D4AF37]" />
                     WhatsApp Our Planners
                   </a>
                 </Button>
-                <Button asChild variant="outline" size="lg">
+                <Button asChild variant="outlineLight" size="lg">
                   <a href={BRAND.phoneHref}>
-                    <Phone data-icon="inline-start" />
+                    <Phone data-icon="inline-start" className="text-[#9D761B]" />
                     Call {BRAND.phoneDisplay}
                   </a>
                 </Button>
               </div>
 
-              <div className="mt-10 flex flex-col gap-6 border-t border-[rgba(212,175,55,0.2)] pt-8">
+              <div className="mt-9 flex flex-col gap-5 border-t border-[rgba(184,142,40,0.28)] pt-7">
                 <div className="flex items-start gap-3.5">
-                  <MapPin className="mt-0.5 size-5 shrink-0 text-[#D4AF37]" />
+                  <MapPin className="mt-0.5 size-5 shrink-0 text-[#9D761B]" />
                   <div>
-                    <h2 className="font-display text-xl font-semibold text-[#F7F3EB]">
+                    <h2 className="font-display text-xl font-semibold text-[#1A1714]">
                       Asansol Headquarters
                     </h2>
-                    <p className="mt-1 text-sm leading-relaxed text-[#B3AEA4]">
+                    <p className="mt-1 text-sm leading-relaxed text-[#5C554B]">
                       {BRAND.addressLine1}
                       <br />
                       {BRAND.addressLine2}
@@ -72,24 +71,24 @@ export function Contact() {
                 </div>
 
                 <div className="flex items-start gap-3.5">
-                  <Clock className="mt-0.5 size-5 shrink-0 text-[#D4AF37]" />
+                  <Clock className="mt-0.5 size-5 shrink-0 text-[#9D761B]" />
                   <div>
-                    <h2 className="font-display text-xl font-semibold text-[#F7F3EB]">
+                    <h2 className="font-display text-xl font-semibold text-[#1A1714]">
                       Studio Hours
                     </h2>
-                    <p className="mt-1 text-sm text-[#B3AEA4]">{BRAND.hours}</p>
+                    <p className="mt-1 text-sm text-[#5C554B]">{BRAND.hours}</p>
                   </div>
                 </div>
 
-                <div className="border-t border-[rgba(212,175,55,0.14)] pt-6">
-                  <p className="text-xs font-medium tracking-[0.16em] text-[#D4AF37]">
+                <div className="border-t border-[rgba(184,142,40,0.2)] pt-5">
+                  <p className="text-xs font-semibold tracking-[0.16em] text-[#9D761B]">
                     REGIONS COVERED
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {BRAND.serviceAreas.map((area) => (
                       <span
                         key={area}
-                        className="rounded-sm border border-[rgba(212,175,55,0.2)] bg-[#141419] px-3 py-1.5 text-xs text-[#F7F3EB]"
+                        className="rounded-sm border border-[rgba(184,142,40,0.28)] bg-[#F2ECE1] px-3 py-1.5 text-xs font-medium text-[#1A1714]"
                       >
                         {area}
                       </span>
@@ -99,7 +98,6 @@ export function Contact() {
               </div>
             </div>
 
-            {/* Right: 5-Field Validated Form */}
             <div className="lg:col-span-7">
               <InquiryForm prefill={estimatorPrefill} />
             </div>

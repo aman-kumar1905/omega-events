@@ -11,10 +11,6 @@ interface SafeImageProps {
   fallbackLabel?: string
 }
 
-/**
- * Renders an image inside a locked dark-surface frame with a graceful
- * obsidian-and-gold architectural fallback so broken image icons never appear.
- */
 export function SafeImage({
   src,
   alt,
@@ -30,7 +26,7 @@ export function SafeImage({
   return (
     <div
       className={cn(
-        'relative overflow-hidden bg-[#141419]',
+        'relative overflow-hidden bg-[#E9E1D3]',
         containerClassName,
       )}
     >
@@ -38,12 +34,12 @@ export function SafeImage({
         <div
           role="img"
           aria-label={alt}
-          className="flex size-full flex-col items-center justify-center gap-3 bg-[radial-gradient(circle_at_center,rgba(212,175,55,0.14)_0%,rgba(20,20,25,1)_68%)] p-6 text-center"
+          className="flex size-full flex-col items-center justify-center gap-3 bg-[radial-gradient(circle_at_center,rgba(184,142,40,0.16)_0%,rgba(242,236,225,1)_72%)] p-6 text-center"
         >
-          <span className="font-display text-4xl font-semibold tracking-wider text-[#D4AF37]/80">
+          <span className="font-display text-4xl font-semibold tracking-wider text-[#9D761B]">
             Ω
           </span>
-          <span className="text-xs tracking-wide text-[#B3AEA4]">
+          <span className="text-xs tracking-wide text-[#5C554B]">
             {fallbackLabel}
           </span>
         </div>
@@ -52,7 +48,7 @@ export function SafeImage({
           {!isLoaded ? (
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-[linear-gradient(135deg,#141419_0%,#1C1C24_50%,#141419_100%)]"
+              className="absolute inset-0 bg-[linear-gradient(135deg,#F2ECE1_0%,#E9E1D3_50%,#F2ECE1_100%)]"
             />
           ) : null}
           <img

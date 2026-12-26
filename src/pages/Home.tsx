@@ -35,28 +35,33 @@ export function Home() {
       <TestimonialsSection />
       <FaqSection />
 
-      {/* Final High-Contrast CTA Band + Compact Inquiry Form */}
+      {/* Final High-Contrast Illuminated Midnight CTA Band + Alabaster Form */}
       <section
         id="inquiry"
-        className="border-t border-[rgba(212,175,55,0.22)] bg-[#0B0B0E] py-20 sm:py-28"
+        className="relative overflow-hidden bg-[#16151C] py-16 text-[#FAF7F2] sm:py-24"
       >
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start">
-            <div className="flex flex-col justify-center lg:col-span-6 lg:pr-8">
-              <div className="mb-5 flex items-center gap-3">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-24 top-0 size-[460px] rounded-full bg-[radial-gradient(circle,rgba(212,175,55,0.12)_0%,rgba(22,21,28,0)_68%)]"
+        />
+
+        <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
+            <div className="flex flex-col justify-center lg:col-span-6 lg:pr-6">
+              <div className="mb-4 flex items-center gap-3">
                 <span className="h-px w-10 bg-[#D4AF37]" aria-hidden="true" />
-                <span className="text-xs font-medium tracking-[0.2em] text-[#D4AF37]">
+                <span className="text-xs font-semibold tracking-[0.2em] text-[#D4AF37]">
                   DIRECT PRODUCTION DESK
                 </span>
               </div>
-              <h2 className="font-display text-[clamp(2.2rem,4.2vw,3.7rem)] font-semibold leading-[1.06] text-[#F7F3EB]">
-                Peak Dates Fill Fast Across Asansol &amp; Durgapur.
+              <h2 className="font-display text-[clamp(2.1rem,4.2vw,3.6rem)] font-semibold leading-[1.06] text-[#FAF7F2]">
+                Peak Dates Fill Fast Across Asansol, Durgapur &amp; Kolkata.
               </h2>
-              <p className="mt-5 max-w-xl text-base leading-relaxed text-[#B3AEA4]">
+              <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#C6BFB3] sm:text-base">
                 Tell us your event type and tentative window. You will speak directly with a senior Omega producer — never a call center — and receive a transparent, line-by-line quote after venue review.
               </p>
 
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
                 <Button asChild size="lg">
                   <a
                     href={DEFAULT_WHATSAPP_URL}
@@ -75,24 +80,24 @@ export function Home() {
                 </Button>
               </div>
 
-              <p className="mt-5 text-xs tracking-wide text-[#B3AEA4]">
+              <p className="mt-4 text-xs tracking-wide text-[#C6BFB3]">
                 {HERO_CONTENT.ctaTrustLine}
               </p>
 
-              <div className="mt-10 grid grid-cols-2 gap-6 border-t border-[rgba(212,175,55,0.18)] pt-8">
+              <div className="mt-9 grid grid-cols-1 gap-5 border-t border-[rgba(212,175,55,0.22)] pt-7 sm:grid-cols-2">
                 <div>
-                  <p className="text-xs text-[#B3AEA4]">Headquarters</p>
-                  <p className="mt-1 text-sm font-medium text-[#F7F3EB]">
+                  <p className="text-xs font-medium text-[#D4AF37]">Headquarters</p>
+                  <p className="mt-1 text-sm font-medium text-[#FAF7F2]">
                     {BRAND.addressLine1}
                   </p>
-                  <p className="text-xs text-[#B3AEA4]">{BRAND.addressLine2}</p>
+                  <p className="text-xs text-[#C6BFB3]">{BRAND.addressLine2}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-[#B3AEA4]">Planning Hours</p>
-                  <p className="mt-1 text-sm font-medium text-[#F7F3EB]">
+                  <p className="text-xs font-medium text-[#D4AF37]">Planning Hours</p>
+                  <p className="mt-1 text-sm font-medium text-[#FAF7F2]">
                     {BRAND.hours}
                   </p>
-                  <p className="text-xs text-[#B3AEA4]">
+                  <p className="text-xs text-[#C6BFB3]">
                     Walk-in &amp; site visits by slot
                   </p>
                 </div>

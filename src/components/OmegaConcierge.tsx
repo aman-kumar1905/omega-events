@@ -16,11 +16,20 @@ import {
   normalizeIndianPhone,
 } from '@/lib/utils'
 
+interface EstimateSnapshotCard {
+  eventType: string
+  guestCount: string
+  city: string
+  eventDate: string
+  estimateRange: string
+}
+
 interface ChatMessage {
   id: string
   role: 'assistant' | 'user'
   text: string
   isSummary?: boolean
+  estimateCard?: EstimateSnapshotCard
 }
 
 interface QualificationDraft {
@@ -51,7 +60,7 @@ const EMPTY_DRAFT: QualificationDraft = {
 const INITIAL_MESSAGE: ChatMessage = {
   id: 'welcome',
   role: 'assistant',
-  text: 'Welcome to Omega Event Management (Asansol • Durgapur • Kolkata). Pick a category below or share your event details to check availability and budget options.',
+  text: 'Welcome to Omega Event Management (Asansol • Durgapur • Kolkata). Pick a category below or share your event details to check availability and planning ranges.',
 }
 
 const API_BASE_URL = ((import.meta.env.VITE_API_BASE_URL as string | undefined) || '')
@@ -98,7 +107,7 @@ function getCategoryPrompt(eventType: string): string {
     return 'Our wedding desk handles Haldi, Mehendi, Sangeet, mandaps, receptions, and open-ground builds. Which tentative date or month are you targeting?'
   }
   if (eventType.includes('DJ')) {
-    return 'We build custom DJ consoles, lounge bars, and kinetic beam rigs for after-parties, NYE nights, and private celebrations. Which date or month are you planning for?'
+    return 'We build custom DJ consoles, lounge bars, and golden kinetic beam rigs for after-parties, NYE nights, and private celebrations. Which date or month are you planning for?'
   }
   if (eventType.includes('Corporate')) {
     return 'We run dealer meets, award nights, and product launches with P2/P3 LED walls and redundant AV. What target date or month should we check?'
@@ -220,7 +229,6 @@ export function OmegaConcierge() {
   const [input, setInput] = useState('')
   const [isTyping, setIsTyping] = useState(false)
   const [isQualified, setIsQualified] = useState(false)
-  const [isDemoMode, setIsDemoMode] = useState(!API_BASE_URL)
   const [viewportStyle, setViewportStyle] = useState<{ height?: number; top?: number }>({})
   const scrollEndRef = useRef<HTMLDivElement | null>(null)
   const inputRef = useRef<HTMLInputElement | null>(null)
@@ -231,7 +239,7 @@ export function OmegaConcierge() {
     sessionIdRef.current = getOrCreateSessionId()
   }, [])
 
-  // Handle seamless Estimator -> AI Concierge handoff
+  // Refined Estimator -> Concierge handoff: compact Estimate Summary Card (no echoing yellow text wall!)
   useEffect(() => {
     if (!pendingHandoff || lastHandoffIdRef.current === pendingHandoff.id) return
     lastHandoffIdRef.current = pendingHandoff.id
@@ -246,15 +254,25 @@ export function OmegaConcierge() {
     }
 
     const followUp = pendingHandoff.eventDate
-      ? `I have loaded your ${pendingHandoff.eventType} estimate (${pendingHandoff.estimateRange}) for ${pendingHandoff.guestCount} guests in ${pendingHandoff.city} on ${pendingHandoff.eventDate}. Share your 10-digit WhatsApp / mobile number and our senior producer will confirm date availability and send an itemized proposal.`
-      : `I have loaded your ${pendingHandoff.eventType} estimate (${pendingHandoff.estimateRange}) for ${pendingHandoff.guestCount} guests in ${pendingHandoff.city}. What tentative date or month are you targeting?`
+      ? 'Got your estimate details above. Share your 10-digit WhatsApp / mobile number and our senior producer will confirm availability and send an itemized proposal.'
+      : 'Got your estimate details above. Which tentative date or month are you targeting?'
 
     setDraft(prefilledDraft)
     setIsQualified(false)
     setMessages((prev) => [
       ...prev,
-      { id: `u_handoff_${pendingHandoff.id}`, role: 'user', text: pendingHandoff.promptText },
-      { id: `a_handoff_${pendingHandoff.id}`, role: 'assistant', text: followUp },
+      {
+        id: `a_handoff_${pendingHandoff.id}`,
+        role: 'assistant',
+        text: followUp,
+        estimateCard: {
+          eventType: pendingHandoff.eventType,
+          guestCount: pendingHandoff.guestCount,
+          city: pendingHandoff.city,
+          eventDate: pendingHandoff.eventDate,
+          estimateRange: pendingHandoff.estimateRange,
+        },
+      },
     ])
     consumeHandoff()
     window.setTimeout(() => inputRef.current?.focus(), 250)
@@ -382,17 +400,13 @@ export function OmegaConcierge() {
                   isSummary: Boolean(data.qualified),
                 },
               ])
-              if (data.qualified) {
-                setIsQualified(true)
-              }
-              setIsDemoMode(false)
+              if (data.qualified) setIsQualified(true)
               setIsTyping(false)
               return
             }
           }
         } catch {
           window.clearTimeout(timer)
-          setIsDemoMode(true)
         }
       }
 
@@ -413,7 +427,7 @@ export function OmegaConcierge() {
           void submitLeadToBackend(updatedDraft)
         }
         setIsTyping(false)
-      }, 380)
+      }, 360)
     },
     [draft, isQualified, isTyping, messages, submitLeadToBackend],
   )
@@ -447,37 +461,40 @@ export function OmegaConcierge() {
 
   return (
     <>
-      {/* Floating Launcher (never overlaps mobile sticky Call/WhatsApp bar at bottom-0 z-40) */}
+      {/* Refined compact circular Champagne Gold icon button (52×52px) */}
       <AnimatePresence>
         {!isOpen ? (
-          <motion.button
+          <motion.div
             key="concierge-launcher"
-            type="button"
-            initial={shouldReduce ? false : { opacity: 0, scale: 0.92, y: 12 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={shouldReduce ? undefined : { opacity: 0, scale: 0.92, y: 8 }}
-            transition={{ duration: 0.25, ease: LUXURY_EASE }}
-            onClick={() => {
-              setIsOpen(true)
-              window.setTimeout(() => inputRef.current?.focus(), 200)
-            }}
-            aria-label="Open Omega Event Concierge chat"
-            className="fixed bottom-20 right-4 z-40 inline-flex h-12 items-center gap-2.5 rounded-sm border border-[#D4AF37]/60 bg-[#141419] px-4 text-sm font-medium text-[#F7F3EB] shadow-[0_12px_36px_rgba(0,0,0,0.65)] transition-colors hover:border-[#D4AF37] hover:bg-[#1C1C24] md:bottom-6 md:right-6 cursor-pointer"
+            initial={shouldReduce ? false : { opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={shouldReduce ? undefined : { opacity: 0, scale: 0.9 }}
+            transition={{ duration: 0.22, ease: LUXURY_EASE }}
+            className="group fixed bottom-[72px] right-3.5 z-40 md:bottom-6 md:right-6"
           >
-            <span className="inline-flex size-7 items-center justify-center rounded-sm bg-[#D4AF37] text-[#0B0B0E]">
-              <Sparkles className="size-4" />
+            {/* Desktop hover-only tooltip */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute right-[60px] top-1/2 hidden -translate-y-1/2 whitespace-nowrap rounded-sm border border-[rgba(212,175,55,0.38)] bg-[#16151C] px-3 py-1.5 text-xs font-medium text-[#FAF7F2] opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100 md:block"
+            >
+              Omega Event Concierge
             </span>
-            <span className="hidden sm:inline font-medium tracking-wide">
-              Event Concierge
-            </span>
-            <span className="sm:hidden text-xs font-semibold tracking-wide">
-              Concierge
-            </span>
-          </motion.button>
+            <button
+              type="button"
+              onClick={() => {
+                setIsOpen(true)
+                window.setTimeout(() => inputRef.current?.focus(), 200)
+              }}
+              aria-label="Open Omega Event Concierge chat"
+              className="inline-flex size-[52px] items-center justify-center rounded-full border border-[#F0D882]/70 bg-[#D4AF37] text-[#16151C] shadow-[0_10px_28px_rgba(22,21,28,0.38)] transition-colors hover:bg-[#E5C558] cursor-pointer"
+            >
+              <Sparkles className="size-5" />
+            </button>
+          </motion.div>
         ) : null}
       </AnimatePresence>
 
-      {/* Chat Panel — Full-viewport drawer on <640px (z-[60]), docked luxury card on desktop */}
+      {/* Chat Drawer — Full-viewport on <640px, refined Midnight docked panel on desktop */}
       <AnimatePresence>
         {isOpen ? (
           <motion.aside
@@ -494,21 +511,20 @@ export function OmegaConcierge() {
                 ? { height: `${viewportStyle.height}px`, top: `${viewportStyle.top ?? 0}px` }
                 : undefined
             }
-            className="fixed inset-0 z-[60] flex flex-col overflow-hidden border border-[rgba(212,175,55,0.32)] bg-[#0B0B0E] text-[#F7F3EB] shadow-[0_24px_80px_rgba(0,0,0,0.85)] sm:inset-auto sm:bottom-6 sm:right-6 sm:h-[580px] sm:max-h-[calc(100svh-3rem)] sm:w-[390px] sm:rounded-sm"
+            className="fixed inset-0 z-[60] flex flex-col overflow-hidden border border-[rgba(212,175,55,0.32)] bg-[#16151C] text-[#FAF7F2] shadow-[0_24px_80px_rgba(0,0,0,0.65)] sm:inset-auto sm:bottom-6 sm:right-6 sm:h-[560px] sm:max-h-[calc(100svh-3rem)] sm:w-[385px] sm:rounded-sm"
           >
-            {/* Header */}
-            <header className="flex shrink-0 items-center justify-between border-b border-[rgba(212,175,55,0.22)] bg-[#141419] px-4 py-3.5">
+            <header className="flex shrink-0 items-center justify-between border-b border-[rgba(212,175,55,0.22)] bg-[#121117] px-4 py-3.5">
               <div className="flex items-center gap-3">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-sm border border-[rgba(212,175,55,0.45)] bg-[#0B0B0E] font-display text-xl font-semibold text-[#D4AF37]">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-sm border border-[rgba(212,175,55,0.48)] bg-[#211F2A] font-display text-xl font-semibold text-[#D4AF37]">
                   Ω
                 </span>
                 <div className="flex flex-col leading-tight">
-                  <span className="font-display text-lg font-semibold tracking-wide text-[#F7F3EB]">
+                  <span className="font-display text-lg font-semibold tracking-wide text-[#FAF7F2]">
                     Omega Event Concierge
                   </span>
-                  <span className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[#B3AEA4]">
+                  <span className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[#C6BFB3]">
                     <span className="size-1.5 rounded-full bg-[#D4AF37]" aria-hidden="true" />
-                    {isDemoMode ? 'Interactive Demo Mode • Instant Reply' : '24/7 Planning Desk'}
+                    24/7 Planning Desk • Instant Reply
                   </span>
                 </div>
               </div>
@@ -517,13 +533,12 @@ export function OmegaConcierge() {
                 type="button"
                 onClick={() => setIsOpen(false)}
                 aria-label="Close Event Concierge"
-                className="inline-flex size-9 items-center justify-center rounded-sm border border-[rgba(212,175,55,0.25)] text-[#B3AEA4] transition-colors hover:border-[#D4AF37] hover:text-[#F7F3EB] cursor-pointer"
+                className="inline-flex size-9 items-center justify-center rounded-sm border border-[rgba(212,175,55,0.28)] text-[#C6BFB3] transition-colors hover:border-[#D4AF37] hover:text-[#FAF7F2] cursor-pointer"
               >
                 <X className="size-4" />
               </button>
             </header>
 
-            {/* Message Feed */}
             <div className="flex flex-1 flex-col gap-3.5 overflow-y-auto px-4 py-4">
               {messages.map((msg) => {
                 const isUser = msg.role === 'user'
@@ -532,46 +547,63 @@ export function OmegaConcierge() {
                     key={msg.id}
                     className={isUser ? 'flex justify-end' : 'flex flex-col items-start gap-2.5'}
                   >
+                    {msg.estimateCard ? (
+                      <div className="w-full rounded-sm border border-[rgba(212,175,55,0.42)] bg-[linear-gradient(155deg,#272432_0%,#1A1822_100%)] p-3.5">
+                        <div className="flex items-center justify-between gap-2 text-[11px]">
+                          <span className="font-semibold tracking-[0.14em] text-[#D4AF37]">
+                            ESTIMATE LOADED
+                          </span>
+                          <span className="font-display text-lg font-semibold text-[#FAF7F2]">
+                            {msg.estimateCard.estimateRange}
+                          </span>
+                        </div>
+                        <p className="mt-1.5 text-xs text-[#E5DFD4]">
+                          {msg.estimateCard.eventType} • {msg.estimateCard.guestCount} guests • {msg.estimateCard.city}
+                          {msg.estimateCard.eventDate ? ` • ${msg.estimateCard.eventDate}` : ''}
+                        </p>
+                      </div>
+                    ) : null}
+
                     <div
                       className={
                         isUser
-                          ? 'max-w-[85%] rounded-sm bg-[#D4AF37] px-3.5 py-2.5 text-sm font-medium leading-relaxed text-[#0B0B0E]'
-                          : 'max-w-[90%] rounded-sm border border-[rgba(212,175,55,0.2)] bg-[#141419] px-3.5 py-2.5 text-sm leading-relaxed text-[#F7F3EB]'
+                          ? 'max-w-[84%] rounded-sm border border-[rgba(212,175,55,0.42)] bg-[#D4AF37] px-3.5 py-2.5 text-sm font-medium leading-relaxed text-[#16151C]'
+                          : 'max-w-[90%] rounded-sm border border-[rgba(212,175,55,0.2)] bg-[#211F2A] px-3.5 py-2.5 text-sm leading-relaxed text-[#FAF7F2]'
                       }
                     >
                       {msg.text}
                     </div>
 
                     {msg.isSummary ? (
-                      <div className="w-full rounded-sm border border-[#D4AF37]/40 bg-[#1C1C24] p-3.5 text-xs">
+                      <div className="w-full rounded-sm border border-[#D4AF37]/40 bg-[#211F2A] p-3.5 text-xs">
                         <div className="mb-2 flex items-center gap-2 font-semibold text-[#D4AF37]">
                           <CheckCircle2 className="size-4 shrink-0" />
                           <span>Brief Qualified</span>
                         </div>
                         <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11px]">
                           <div>
-                            <dt className="text-[#B3AEA4]">Event</dt>
-                            <dd className="text-[#F7F3EB]">{draft.event_type}</dd>
+                            <dt className="text-[#C6BFB3]">Event</dt>
+                            <dd className="text-[#FAF7F2]">{draft.event_type}</dd>
                           </div>
                           <div>
-                            <dt className="text-[#B3AEA4]">Date</dt>
-                            <dd className="text-[#F7F3EB]">{draft.event_date}</dd>
+                            <dt className="text-[#C6BFB3]">Date</dt>
+                            <dd className="text-[#FAF7F2]">{draft.event_date}</dd>
                           </div>
                           <div>
-                            <dt className="text-[#B3AEA4]">City</dt>
-                            <dd className="text-[#F7F3EB]">{draft.city}</dd>
+                            <dt className="text-[#C6BFB3]">City</dt>
+                            <dd className="text-[#FAF7F2]">{draft.city}</dd>
                           </div>
                           <div>
-                            <dt className="text-[#B3AEA4]">Guests</dt>
-                            <dd className="text-[#F7F3EB]">{draft.guest_count}</dd>
+                            <dt className="text-[#C6BFB3]">Guests</dt>
+                            <dd className="text-[#FAF7F2]">{draft.guest_count}</dd>
                           </div>
                           <div>
-                            <dt className="text-[#B3AEA4]">Budget</dt>
-                            <dd className="text-[#F7F3EB]">{draft.budget}</dd>
+                            <dt className="text-[#C6BFB3]">Budget</dt>
+                            <dd className="text-[#FAF7F2]">{draft.budget}</dd>
                           </div>
                           <div>
-                            <dt className="text-[#B3AEA4]">Phone</dt>
-                            <dd className="text-[#F7F3EB]">{draft.phone}</dd>
+                            <dt className="text-[#C6BFB3]">Phone</dt>
+                            <dd className="text-[#FAF7F2]">{draft.phone}</dd>
                           </div>
                         </dl>
                         <div className="mt-3 flex gap-2">
@@ -579,7 +611,7 @@ export function OmegaConcierge() {
                             href={whatsappBriefUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-sm bg-[#D4AF37] px-3 py-2 text-xs font-semibold text-[#0B0B0E] transition-colors hover:bg-[#E5C558]"
+                            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-sm bg-[#D4AF37] px-3 py-2 text-xs font-semibold text-[#16151C] transition-colors hover:bg-[#E5C558]"
                           >
                             <MessageCircle className="size-3.5" />
                             Send on WhatsApp
@@ -587,7 +619,7 @@ export function OmegaConcierge() {
                           <button
                             type="button"
                             onClick={handleReset}
-                            className="rounded-sm border border-[rgba(212,175,55,0.3)] px-3 py-2 text-xs text-[#F7F3EB] hover:border-[#D4AF37] cursor-pointer"
+                            className="rounded-sm border border-[rgba(212,175,55,0.3)] px-3 py-2 text-xs text-[#FAF7F2] hover:border-[#D4AF37] cursor-pointer"
                           >
                             New Brief
                           </button>
@@ -605,7 +637,7 @@ export function OmegaConcierge() {
                       key={chip}
                       type="button"
                       onClick={() => void sendMessage(chip)}
-                      className="rounded-sm border border-[rgba(212,175,55,0.34)] bg-[#141419] px-3 py-2 text-xs font-medium text-[#F7F3EB] transition-colors hover:border-[#D4AF37] hover:bg-[#D4AF37]/12 cursor-pointer"
+                      className="rounded-sm border border-[rgba(212,175,55,0.38)] bg-[#211F2A] px-3 py-2 text-xs font-medium text-[#FAF7F2] transition-colors hover:border-[#D4AF37] hover:bg-[#D4AF37]/14 cursor-pointer"
                     >
                       {chip}
                     </button>
@@ -616,7 +648,7 @@ export function OmegaConcierge() {
               {isTyping ? (
                 <div
                   aria-live="polite"
-                  className="inline-flex w-fit items-center gap-1.5 rounded-sm border border-[rgba(212,175,55,0.18)] bg-[#141419] px-3.5 py-2.5 text-xs text-[#B3AEA4]"
+                  className="inline-flex w-fit items-center gap-1.5 rounded-sm border border-[rgba(212,175,55,0.18)] bg-[#211F2A] px-3.5 py-2.5 text-xs text-[#C6BFB3]"
                 >
                   <span className="size-1.5 animate-pulse rounded-full bg-[#D4AF37]" />
                   <span>Preparing reply…</span>
@@ -626,10 +658,9 @@ export function OmegaConcierge() {
               <div ref={scrollEndRef} />
             </div>
 
-            {/* Composer */}
             <form
               onSubmit={handleFormSubmit}
-              className="flex shrink-0 items-center gap-2 border-t border-[rgba(212,175,55,0.2)] bg-[#141419] px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+              className="flex shrink-0 items-center gap-2 border-t border-[rgba(212,175,55,0.2)] bg-[#121117] px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
             >
               <input
                 ref={inputRef}
@@ -638,13 +669,13 @@ export function OmegaConcierge() {
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Tell us about your event..."
                 aria-label="Message Omega Event Concierge"
-                className="h-11 flex-1 rounded-sm border border-[rgba(247,243,235,0.16)] bg-[#0B0B0E] px-3.5 text-sm text-[#F7F3EB] placeholder:text-[#7E7A72] focus:border-[#D4AF37] focus:outline-none"
+                className="h-11 flex-1 rounded-sm border border-[rgba(250,247,242,0.18)] bg-[#16151C] px-3.5 text-sm text-[#FAF7F2] placeholder:text-[#8E887E] focus:border-[#D4AF37] focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={!input.trim() || isTyping}
                 aria-label="Send message"
-                className="inline-flex size-11 shrink-0 items-center justify-center rounded-sm bg-[#D4AF37] text-[#0B0B0E] transition-colors hover:bg-[#E5C558] disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
+                className="inline-flex size-11 shrink-0 items-center justify-center rounded-sm bg-[#D4AF37] text-[#16151C] transition-colors hover:bg-[#E5C558] disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
               >
                 <Send className="size-4" />
               </button>

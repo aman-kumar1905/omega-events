@@ -37,12 +37,10 @@ const inquirySchema = z.object({
     .min(1, 'Please select an event type.'),
   event_date: z.string().trim().max(60).optional(),
   budget_range: z.string().trim().max(60).optional(),
-  // Hidden honeypot anti-spam field
   company_website: z.string().max(0).optional(),
 })
 
 type InquiryFormValues = z.infer<typeof inquirySchema>
-
 type SubmissionState = 'idle' | 'submitting' | 'success' | 'error'
 
 interface InquiryFormProps {
@@ -92,12 +90,8 @@ export function InquiryForm({
   useEffect(() => {
     if (!prefill) return
     setValue('event_type', prefill.eventTypeLabel, { shouldValidate: true })
-    if (prefill.eventDate) {
-      setValue('event_date', prefill.eventDate)
-    }
-    if (prefill.budgetRange) {
-      setValue('budget_range', prefill.budgetRange)
-    }
+    if (prefill.eventDate) setValue('event_date', prefill.eventDate)
+    if (prefill.budgetRange) setValue('budget_range', prefill.budgetRange)
   }, [prefill, setValue])
 
   const buildFallbackWhatsApp = (data: {
@@ -122,7 +116,6 @@ export function InquiryForm({
     const now = Date.now()
     if (now < cooldownUntil) return
 
-    // Honeypot triggered: silently simulate success without sending network traffic
     if (values.company_website && values.company_website.length > 0) {
       setStatus('success')
       return
@@ -158,11 +151,7 @@ export function InquiryForm({
           budget_range: values.budget_range || null,
         }),
       })
-
-      if (!response.ok) {
-        throw new Error(`Server responded with ${response.status}`)
-      }
-
+      if (!response.ok) throw new Error(`Server responded with ${response.status}`)
       setStatus('success')
       reset()
     } catch {
@@ -177,20 +166,20 @@ export function InquiryForm({
   if (status === 'success' && lastSubmittedSummary) {
     const waUrl = buildFallbackWhatsApp(lastSubmittedSummary)
     return (
-      <div className="rounded-sm border border-[#D4AF37]/40 bg-[#141419] p-7 text-left sm:p-9">
-        <div className="flex items-center gap-3 text-[#D4AF37]">
+      <div className="rounded-sm border border-[rgba(184,142,40,0.42)] bg-[#FFFFFF] p-7 text-left text-[#1A1714] shadow-[0_18px_50px_rgba(22,21,28,0.12)] sm:p-9">
+        <div className="flex items-center gap-3 text-[#9D761B]">
           <CheckCircle2 className="size-7 shrink-0" />
-          <h3 className="font-display text-3xl font-semibold text-[#F7F3EB]">
+          <h3 className="font-display text-3xl font-semibold text-[#1A1714]">
             Inquiry Received
           </h3>
         </div>
-        <p className="mt-4 text-sm leading-relaxed text-[#B3AEA4]">
-          Thank you, <span className="font-medium text-[#F7F3EB]">{lastSubmittedSummary.name}</span>. Our production desk in Asansol has your brief for{' '}
-          <span className="font-medium text-[#F7F3EB]">{lastSubmittedSummary.eventType}</span> and will reach out on{' '}
-          <span className="font-medium text-[#F7F3EB]">{lastSubmittedSummary.phone}</span>.
+        <p className="mt-4 text-sm leading-relaxed text-[#5C554B]">
+          Thank you, <span className="font-semibold text-[#1A1714]">{lastSubmittedSummary.name}</span>. Our production desk in Asansol has your brief for{' '}
+          <span className="font-semibold text-[#1A1714]">{lastSubmittedSummary.eventType}</span> and will reach out on{' '}
+          <span className="font-semibold text-[#1A1714]">{lastSubmittedSummary.phone}</span>.
         </p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-          <Button asChild size="default">
+          <Button asChild size="default" variant="dark">
             <a href={waUrl} target="_blank" rel="noopener noreferrer">
               <MessageCircle data-icon="inline-start" />
               Continue on WhatsApp
@@ -198,7 +187,7 @@ export function InquiryForm({
           </Button>
           <Button
             type="button"
-            variant="outline"
+            variant="outlineLight"
             size="default"
             onClick={() => setStatus('idle')}
           >
@@ -213,18 +202,18 @@ export function InquiryForm({
     <form
       onSubmit={handleSubmit(onSubmit)}
       noValidate
-      className="rounded-sm border border-[rgba(212,175,55,0.26)] bg-[#141419] p-6 sm:p-8"
+      className="rounded-sm border border-[rgba(184,142,40,0.34)] bg-[#FFFFFF] p-6 text-[#1A1714] shadow-[0_20px_56px_rgba(22,21,28,0.14)] sm:p-8"
     >
       <div className="mb-6">
-        <h3 className="font-display text-2xl font-semibold text-[#F7F3EB] sm:text-3xl">
+        <h3 className="font-display text-2xl font-semibold text-[#1A1714] sm:text-3xl">
           {title}
         </h3>
-        <p className="mt-2 text-sm leading-relaxed text-[#B3AEA4]">
+        <p className="mt-2 text-sm leading-relaxed text-[#5C554B]">
           {description}
         </p>
       </div>
 
-      {/* Honeypot spam trap — hidden from real users & keyboard navigation */}
+      {/* Honeypot spam trap */}
       <input
         type="text"
         tabIndex={-1}
@@ -235,13 +224,12 @@ export function InquiryForm({
       />
 
       <div className="flex flex-col gap-4">
-        {/* Field 1: full_name (Required) */}
         <div className="flex flex-col gap-1.5">
           <label
             htmlFor="inquiry-full-name"
-            className="text-xs font-medium tracking-wide text-[#F7F3EB]"
+            className="text-xs font-semibold tracking-wide text-[#1A1714]"
           >
-            Full Name <span className="text-[#D4AF37]">*</span>
+            Full Name <span className="text-[#9D761B]">*</span>
           </label>
           <input
             id="inquiry-full-name"
@@ -250,23 +238,22 @@ export function InquiryForm({
             placeholder="Your Name"
             aria-invalid={Boolean(errors.full_name)}
             aria-describedby={errors.full_name ? 'err-full-name' : undefined}
-            className="h-11 w-full rounded-sm border border-[rgba(247,243,235,0.16)] bg-[#0B0B0E] px-3.5 text-sm text-[#F7F3EB] placeholder:text-[#7E7A72] transition-colors focus:border-[#D4AF37] focus:outline-none aria-[invalid=true]:border-[#d9534f]"
+            className="h-11 w-full rounded-sm border border-[rgba(26,23,20,0.18)] bg-[#FAF7F2] px-3.5 text-sm text-[#1A1714] placeholder:text-[#867E72] transition-colors focus:border-[#B88E28] focus:bg-[#FFFFFF] focus:outline-none aria-[invalid=true]:border-[#c43c38]"
             {...register('full_name')}
           />
           {errors.full_name ? (
-            <p id="err-full-name" className="text-xs text-[#f0807d]">
+            <p id="err-full-name" className="text-xs font-medium text-[#b5322e]">
               {errors.full_name.message}
             </p>
           ) : null}
         </div>
 
-        {/* Field 2: phone (Required, Indian 10-digit mobile) */}
         <div className="flex flex-col gap-1.5">
           <label
             htmlFor="inquiry-phone"
-            className="text-xs font-medium tracking-wide text-[#F7F3EB]"
+            className="text-xs font-semibold tracking-wide text-[#1A1714]"
           >
-            WhatsApp / Mobile Number <span className="text-[#D4AF37]">*</span>
+            WhatsApp / Mobile Number <span className="text-[#9D761B]">*</span>
           </label>
           <input
             id="inquiry-phone"
@@ -276,61 +263,57 @@ export function InquiryForm({
             placeholder="10-digit WhatsApp / Mobile Number"
             aria-invalid={Boolean(errors.phone)}
             aria-describedby={errors.phone ? 'err-phone' : undefined}
-            className="h-11 w-full rounded-sm border border-[rgba(247,243,235,0.16)] bg-[#0B0B0E] px-3.5 text-sm text-[#F7F3EB] placeholder:text-[#7E7A72] transition-colors focus:border-[#D4AF37] focus:outline-none aria-[invalid=true]:border-[#d9534f]"
+            className="h-11 w-full rounded-sm border border-[rgba(26,23,20,0.18)] bg-[#FAF7F2] px-3.5 text-sm text-[#1A1714] placeholder:text-[#867E72] transition-colors focus:border-[#B88E28] focus:bg-[#FFFFFF] focus:outline-none aria-[invalid=true]:border-[#c43c38]"
             {...register('phone')}
           />
           {errors.phone ? (
-            <p id="err-phone" className="text-xs text-[#f0807d]">
+            <p id="err-phone" className="text-xs font-medium text-[#b5322e]">
               {errors.phone.message}
             </p>
           ) : null}
         </div>
 
-        {/* Field 3: event_type (Required) */}
         <div className="flex flex-col gap-1.5">
           <label
             htmlFor="inquiry-event-type"
-            className="text-xs font-medium tracking-wide text-[#F7F3EB]"
+            className="text-xs font-semibold tracking-wide text-[#1A1714]"
           >
-            Event Type <span className="text-[#D4AF37]">*</span>
+            Event Type <span className="text-[#9D761B]">*</span>
           </label>
           <select
             id="inquiry-event-type"
             aria-invalid={Boolean(errors.event_type)}
             aria-describedby={errors.event_type ? 'err-event-type' : undefined}
-            className="h-11 w-full rounded-sm border border-[rgba(247,243,235,0.16)] bg-[#0B0B0E] px-3.5 text-sm text-[#F7F3EB] transition-colors focus:border-[#D4AF37] focus:outline-none aria-[invalid=true]:border-[#d9534f]"
+            className="h-11 w-full rounded-sm border border-[rgba(26,23,20,0.18)] bg-[#FAF7F2] px-3.5 text-sm text-[#1A1714] transition-colors focus:border-[#B88E28] focus:bg-[#FFFFFF] focus:outline-none aria-[invalid=true]:border-[#c43c38]"
             {...register('event_type')}
           >
-            <option value="" className="bg-[#0B0B0E] text-[#B3AEA4]">
-              Select event type...
-            </option>
+            <option value="">Select event type...</option>
             {INQUIRY_EVENT_OPTIONS.map((opt) => (
-              <option key={opt} value={opt} className="bg-[#0B0B0E] text-[#F7F3EB]">
+              <option key={opt} value={opt}>
                 {opt}
               </option>
             ))}
           </select>
           {errors.event_type ? (
-            <p id="err-event-type" className="text-xs text-[#f0807d]">
+            <p id="err-event-type" className="text-xs font-medium text-[#b5322e]">
               {errors.event_type.message}
             </p>
           ) : null}
         </div>
 
-        {/* Fields 4 & 5: Optional row */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <label
               htmlFor="inquiry-event-date"
-              className="text-xs font-medium tracking-wide text-[#F7F3EB]"
+              className="text-xs font-semibold tracking-wide text-[#1A1714]"
             >
-              Event Date / Month <span className="text-[#B3AEA4]">(Optional)</span>
+              Event Date / Month <span className="font-normal text-[#5C554B]">(Optional)</span>
             </label>
             <input
               id="inquiry-event-date"
               type="text"
               placeholder="Tentative Date or Month"
-              className="h-11 w-full rounded-sm border border-[rgba(247,243,235,0.16)] bg-[#0B0B0E] px-3.5 text-sm text-[#F7F3EB] placeholder:text-[#7E7A72] transition-colors focus:border-[#D4AF37] focus:outline-none"
+              className="h-11 w-full rounded-sm border border-[rgba(26,23,20,0.18)] bg-[#FAF7F2] px-3.5 text-sm text-[#1A1714] placeholder:text-[#867E72] transition-colors focus:border-[#B88E28] focus:bg-[#FFFFFF] focus:outline-none"
               {...register('event_date')}
             />
           </div>
@@ -338,20 +321,18 @@ export function InquiryForm({
           <div className="flex flex-col gap-1.5">
             <label
               htmlFor="inquiry-budget"
-              className="text-xs font-medium tracking-wide text-[#F7F3EB]"
+              className="text-xs font-semibold tracking-wide text-[#1A1714]"
             >
-              Budget Range <span className="text-[#B3AEA4]">(Optional)</span>
+              Budget Range <span className="font-normal text-[#5C554B]">(Optional)</span>
             </label>
             <select
               id="inquiry-budget"
-              className="h-11 w-full rounded-sm border border-[rgba(247,243,235,0.16)] bg-[#0B0B0E] px-3.5 text-sm text-[#F7F3EB] transition-colors focus:border-[#D4AF37] focus:outline-none"
+              className="h-11 w-full rounded-sm border border-[rgba(26,23,20,0.18)] bg-[#FAF7F2] px-3.5 text-sm text-[#1A1714] transition-colors focus:border-[#B88E28] focus:bg-[#FFFFFF] focus:outline-none"
               {...register('budget_range')}
             >
-              <option value="" className="bg-[#0B0B0E] text-[#B3AEA4]">
-                Select range...
-              </option>
+              <option value="">Select range...</option>
               {INQUIRY_BUDGET_OPTIONS.map((opt) => (
-                <option key={opt} value={opt} className="bg-[#0B0B0E] text-[#F7F3EB]">
+                <option key={opt} value={opt}>
                   {opt}
                 </option>
               ))}
@@ -360,19 +341,18 @@ export function InquiryForm({
         </div>
       </div>
 
-      {/* Graceful Fallback when online endpoint is unreachable or offline */}
       {status === 'error' && lastSubmittedSummary ? (
         <div
           role="alert"
-          className="mt-5 flex flex-col gap-3 rounded-sm border border-[rgba(212,175,55,0.4)] bg-[#1C1C24] p-4"
+          className="mt-5 flex flex-col gap-3 rounded-sm border border-[rgba(184,142,40,0.45)] bg-[#F2ECE1] p-4"
         >
-          <div className="flex items-start gap-2.5 text-xs leading-relaxed text-[#F7F3EB]">
-            <AlertCircle className="mt-0.5 size-4 shrink-0 text-[#D4AF37]" />
+          <div className="flex items-start gap-2.5 text-xs leading-relaxed text-[#1A1714]">
+            <AlertCircle className="mt-0.5 size-4 shrink-0 text-[#9D761B]" />
             <span>
               Online submission is temporarily unavailable. Send your details directly to our planners on WhatsApp so we can hold your inquiry right away.
             </span>
           </div>
-          <Button asChild size="default" className="w-full sm:w-auto">
+          <Button asChild size="default" variant="dark" className="w-full sm:w-auto">
             <a
               href={buildFallbackWhatsApp(lastSubmittedSummary)}
               target="_blank"
@@ -389,6 +369,7 @@ export function InquiryForm({
         <Button
           type="submit"
           size="lg"
+          variant="dark"
           disabled={isSubmitting}
           className="w-full"
         >
@@ -405,7 +386,7 @@ export function InquiryForm({
           )}
         </Button>
 
-        <p className="text-center text-xs text-[#B3AEA4]">
+        <p className="text-center text-xs text-[#5C554B]">
           We respect your privacy. No spam — direct call or WhatsApp from our senior producer.
         </p>
       </div>

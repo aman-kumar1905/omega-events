@@ -1,38 +1,51 @@
 :root {
-  /* Core Brand Tokens (Locked from SPEC.md) */
-  --bg-primary: #0b0b0e;
-  --bg-surface: #141419;
-  --bg-elevated: #1c1c24;
-  --accent-primary: #d4af37;
-  --accent-hover: #e5c558;
-  --text-primary: #f7f3eb;
-  --text-secondary: #b3aea4;
-  --border-subtle: rgba(212, 175, 55, 0.18);
-  --border-strong: rgba(212, 175, 55, 0.42);
+  /* V2 Hybrid Editorial Palette — Warm Champagne-Ivory + Illuminated Midnight */
+  --surface-ivory: #faf7f2;
+  --surface-champagne: #f2ece1;
+  --surface-alabaster: #ffffff;
+  --surface-midnight: #16151c;
+  --surface-midnight-card: #211f2a;
+  --surface-footer: #121117;
+
+  /* Ink & Gold Tokens (WCAG AA >= 4.5:1 on their paired surfaces) */
+  --ink-espresso: #1a1714;
+  --ink-taupe: #5c554b;
+  --ink-ivory: #faf7f2;
+  --ink-ivory-muted: #c6bfb3;
+
+  --gold-antique: #9d761b; /* >= 4.5:1 AA for text/icons on #FAF7F2 / #F2ECE1 */
+  --gold-antique-border: #b88e28;
+  --gold-luminous: #d4af37; /* High-luminance gold for dark Midnight bands */
+  --gold-luminous-hover: #e5c558;
+
+  /* Borders */
+  --border-warm: rgba(184, 142, 40, 0.24);
+  --border-warm-strong: rgba(184, 142, 40, 0.52);
+  --border-midnight: rgba(212, 175, 55, 0.22);
 
   /* Typography */
   --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
   /* Semantic Aliases for shadcn/ui primitives */
-  --background: var(--bg-primary);
-  --foreground: var(--text-primary);
-  --card: var(--bg-surface);
-  --card-foreground: var(--text-primary);
-  --popover: var(--bg-elevated);
-  --popover-foreground: var(--text-primary);
-  --primary: var(--accent-primary);
-  --primary-foreground: #0b0b0e;
-  --secondary: var(--bg-elevated);
-  --secondary-foreground: var(--text-primary);
-  --muted: #18181f;
-  --muted-foreground: var(--text-secondary);
-  --accent: rgba(212, 175, 55, 0.12);
-  --accent-foreground: var(--text-primary);
-  --destructive: #d9534f;
-  --destructive-foreground: #f7f3eb;
-  --border: var(--border-subtle);
-  --input: rgba(247, 243, 235, 0.14);
-  --ring: var(--accent-primary);
+  --background: var(--surface-ivory);
+  --foreground: var(--ink-espresso);
+  --card: var(--surface-alabaster);
+  --card-foreground: var(--ink-espresso);
+  --popover: var(--surface-alabaster);
+  --popover-foreground: var(--ink-espresso);
+  --primary: var(--gold-luminous);
+  --primary-foreground: #16151c;
+  --secondary: var(--surface-champagne);
+  --secondary-foreground: var(--ink-espresso);
+  --muted: var(--surface-champagne);
+  --muted-foreground: var(--ink-taupe);
+  --accent: rgba(184, 142, 40, 0.1);
+  --accent-foreground: var(--ink-espresso);
+  --destructive: #c43c38;
+  --destructive-foreground: #faf7f2;
+  --border: var(--border-warm);
+  --input: rgba(26, 23, 20, 0.16);
+  --ring: var(--gold-antique-border);
   --radius: 0.25rem;
 }

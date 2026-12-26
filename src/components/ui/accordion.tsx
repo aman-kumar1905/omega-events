@@ -11,7 +11,7 @@ const AccordionItem = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <AccordionPrimitive.Item
     ref={ref}
-    className={cn('border-b border-[rgba(212,175,55,0.18)]', className)}
+    className={cn('border-b border-[rgba(184,142,40,0.26)]', className)}
     {...props}
   />
 ))
@@ -25,15 +25,15 @@ const AccordionTrigger = React.forwardRef<
     <AccordionPrimitive.Trigger
       ref={ref}
       className={cn(
-        'group flex flex-1 items-start justify-between gap-4 py-6 text-left text-base font-medium text-[#F7F3EB] transition-colors hover:text-[#E5C558] md:text-lg cursor-pointer',
+        'group flex flex-1 items-start justify-between gap-4 py-5 text-left text-base font-medium text-[#1A1714] transition-colors hover:text-[#9D761B] sm:py-6 cursor-pointer',
         className,
       )}
       {...props}
     >
-      <span className="font-display text-xl font-medium leading-snug md:text-2xl">
+      <span className="font-display text-xl font-semibold leading-snug sm:text-2xl">
         {children}
       </span>
-      <span className="mt-1 inline-flex size-8 shrink-0 items-center justify-center rounded-sm border border-[rgba(212,175,55,0.28)] text-[#D4AF37]">
+      <span className="mt-1 inline-flex size-8 shrink-0 items-center justify-center rounded-sm border border-[rgba(184,142,40,0.38)] bg-[#FFFFFF] text-[#9D761B]">
         <Plus className="size-4 group-data-[state=open]:hidden" />
         <Minus className="hidden size-4 group-data-[state=open]:block" />
       </span>
@@ -48,10 +48,10 @@ const AccordionContent = React.forwardRef<
 >(({ className, children, ...props }, ref) => (
   <AccordionPrimitive.Content
     ref={ref}
-    className="overflow-hidden text-sm leading-relaxed text-[#B3AEA4] md:text-[15px]"
+    className="overflow-hidden text-sm leading-relaxed text-[#5C554B] sm:text-[15px]"
     {...props}
   >
-    <div className={cn('max-w-3xl pb-6 pr-12', className)}>{children}</div>
+    <div className={cn('max-w-3xl pb-6 pr-10', className)}>{children}</div>
   </AccordionPrimitive.Content>
 ))
 AccordionContent.displayName = AccordionPrimitive.Content.displayName
