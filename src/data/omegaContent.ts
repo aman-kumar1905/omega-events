@@ -8,7 +8,8 @@ import { buildWhatsAppUrl } from '@/lib/utils'
 export const BRAND = {
   name: 'Omega Event Management Company',
   shortName: 'Omega Events',
-  tagline: 'Crafting landmark weddings, corporate galas, and live entertainment in Asansol since 2013.',
+  tagline:
+    'Crafting landmark weddings, private nights, corporate galas, and live entertainment across Asansol, Durgapur, and Kolkata since 2013.',
   foundedYear: 2013,
   rating: '4.7',
   reviewCount: '195+',
@@ -18,9 +19,9 @@ export const BRAND = {
   addressLine1: 'Mother Teresa Road, Hill View North / Chelidanga',
   addressLine2: 'Asansol, West Bengal 713304',
   hours: 'Mon – Sun: 10:00 AM – 8:30 PM IST',
-  serviceAreas: ['Asansol', 'Durgapur', 'Raniganj', 'Burnpur', 'Dhanbad', 'Kolkata'],
+  serviceAreas: ['Asansol', 'Durgapur', 'Kolkata', 'Raniganj', 'Burnpur', 'Dhanbad'],
   defaultWhatsAppMessage:
-    'Hi Omega Events team, I would like to plan an event in Asansol/Durgapur. Please share availability and next steps.',
+    'Hi Omega Events team, I would like to plan an event in Asansol/Durgapur/Kolkata. Please share availability and next steps.',
 } as const
 
 export const DEFAULT_WHATSAPP_URL = buildWhatsAppUrl(
@@ -52,32 +53,46 @@ export const PAGE_META = {
 } as const
 
 export const HERO_CONTENT = {
-  eyebrow: 'ASANSOL • DURGAPUR • WEST BENGAL — SINCE 2013',
+  eyebrow: 'ASANSOL • DURGAPUR • KOLKATA — SINCE 2013',
   headline: 'Bespoke Weddings, Corporate Galas & Live Shows — Produced Without Compromise.',
   subheadline:
-    'From open-ground wedding transformations to full-scale celebrity concerts and corporate conferences, Omega Event Management handles design, sound, artists, and show-day logistics under one roof.',
+    'From open-ground wedding transformations to DJ nights, dealer meets, destination builds, and celebrity concerts, Omega Event Management handles design, sound, artists, and show-day logistics under one roof.',
   primaryCta: 'Estimate Your Event Budget',
   secondaryCta: 'WhatsApp Our Planners',
   trustStrip: '13+ Years in Asansol  •  4.7★ Rated (195+ Reviews)  •  Weddings, Corporate & Celebrity Production',
   ctaTrustLine: 'Est. 2013 • 4.7★ (195+ Reviews) • Transparent Itemized Quotes • Direct Senior Producer Call',
+  // Verified HTTP 200 image/webp, 232.6 kB (under 250 kB target)
   heroImage:
-    'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&fm=webp&w=1920&h=1080&q=78',
+    'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&fm=webp&w=1600&h=900&q=46',
   heroImageAlt: 'Grand illuminated banquet hall prepared for a luxury evening gala and wedding reception',
 } as const
 
 export const PROOF_BAR_ITEMS = [
   { label: 'Est. 2013', detail: '13+ Years in Production' },
   { label: '4.7★ Rated', detail: '195+ Client Reviews' },
-  { label: 'Asansol & Durgapur', detail: 'Serving All West Bengal' },
+  { label: 'Asansol & Durgapur', detail: 'Serving Kolkata & West Bengal' },
   { label: 'End-to-End Execution', detail: 'Design, AV, Artists & Logistics' },
 ] as const
 
-export type ServiceId = 'weddings' | 'corporate' | 'concerts' | 'celebrity'
+export type ServiceId =
+  | 'weddings'
+  | 'dj-parties'
+  | 'corporate'
+  | 'concerts'
+  | 'celebrity'
+  | 'destination'
+
+export type PortfolioCategory =
+  | 'All'
+  | 'Weddings & Sangeet'
+  | 'DJ & Private Parties'
+  | 'Corporate & Launches'
+  | 'Concerts & Celebrity'
 
 export interface ServiceVertical {
   id: ServiceId
   index: string
-  categoryTag: 'Weddings' | 'Corporate' | 'Live & DJ' | 'Celebrity Shows'
+  categoryTag: Exclude<PortfolioCategory, 'All'> | 'Destination & Brands'
   title: string
   shortDescription: string
   detailedOverview: string
@@ -94,108 +109,175 @@ export const SERVICE_VERTICALS: ServiceVertical[] = [
   {
     id: 'weddings',
     index: '01',
-    categoryTag: 'Weddings',
-    title: 'Luxury Weddings & Venue Design',
+    categoryTag: 'Weddings & Sangeet',
+    title: 'Luxury Weddings & Multi-Day Celebrations',
     shortDescription:
-      'Complete architectural mandaps, open-ground venue transformations, sangeet staging, floral styling, hospitality desks, and end-to-end guest flow across Asansol and Durgapur.',
+      'Haldi, Mehendi, Sangeet, architectural mandaps, receptions, and open-ground builds with floral styling, hospitality desks, and clockwork guest flow.',
     detailedOverview:
-      'We architect complete wedding environments from bare grounds, banquet lawns, and heritage bungalows. One production desk coordinates structural mandap fabrication, candlelit dining layouts, sangeet sound, bridal entries, and multi-day guest hospitality.',
+      'We architect complete multi-day wedding worlds from bare grounds, banquet lawns, and heritage bungalows across Asansol, Durgapur, and Kolkata. One production desk runs Haldi, Mehendi, Sangeet staging, mandap fabrication, dining layouts, and guest hospitality.',
     deliverables: [
-      'Custom architectural mandaps & reception stages',
+      'Custom architectural mandaps & grand reception stages',
+      'Haldi & Mehendi daytime courtyards, cabanas & floral styling',
+      'Sangeet choreography stage, LED backdrop & entry FX',
       'Open-ground waterproofing, flooring & ambient facade lighting',
-      'Sangeet choreography staging, LED backdrop & DJ console',
-      'Fresh floral styling, table curation & welcome lounges',
-      'Hospitality desks, RSVP check-in & vendor timeline control',
+      'Hospitality desks, RSVP check-in & family timeline control',
     ],
-    idealFor: 'Multi-day weddings, open-ground receptions & destination celebrations',
+    idealFor: 'Multi-day weddings, open-ground receptions & sangeet showcases',
     leadTime: '3 – 6 months recommended for Nov–Feb peak dates',
     shortLeadTime: '3–6 mo lead time',
+    // Verified HTTP 200 image/webp, 233.6 kB
     image:
-      'https://images.unsplash.com/photo-1587271407850-8d438ca9fdf2?auto=format&fit=crop&fm=webp&w=1600&h=1200&q=78',
+      'https://images.unsplash.com/photo-1587271407850-8d438ca9fdf2?auto=format&fit=crop&fm=webp&w=1200&h=900&q=54',
     imageAlt: 'Grand Indian luxury wedding mandap and warm illuminated floral venue design',
     estimatorDefaultType: 'wedding',
   },
   {
-    id: 'corporate',
+    id: 'dj-parties',
     index: '02',
-    categoryTag: 'Corporate',
-    title: 'Corporate Events & Conferences',
+    categoryTag: 'DJ & Private Parties',
+    title: 'DJ Nights, Cocktail & Private Parties',
     shortDescription:
-      'Annual galas, product launches, dealer meets, award nights, and townhalls with precision AV setups, LED walls, stage branding, and tight run-of-show management.',
+      'Sangeet after-parties, club and NYE nights, milestone birthdays, and anniversary soirees with custom DJ consoles, lounge bars, and kinetic lighting.',
     detailedOverview:
-      'Built for industrial houses, PSU teams, corporate HR heads, and regional enterprises across the Asansol–Durgapur belt. We manage technical CAD stage plans, P2/P3 LED walls, clear voice acoustics, branded registration zones, and punctual show calling.',
+      'Designed for high-energy evenings where lighting atmosphere and low-end punch carry the night. We fabricate sleek dark-luxury DJ booths, cocktail lounge islands, synchronized moving beams, haze programming, and tight sound checks for private venues and clubs.',
+    deliverables: [
+      'Custom elevated DJ console & LED fascia styling',
+      'Club-grade subwoofer array & acoustic tuning',
+      'Intelligent beam lighting, warm cocktail uplights & haze FX',
+      'Curated lounge seating, bar frontage & VIP zones',
+      'Dedicated DJ booking, emcee cues & late-night sound management',
+    ],
+    idealFor: 'Sangeet after-parties, NYE club nights, 25th/50th birthdays & anniversaries',
+    leadTime: '2 – 4 weeks typical turnaround',
+    shortLeadTime: '2–4 wk lead time',
+    // Verified HTTP 200 image/webp, 163.3 kB
+    image:
+      'https://images.unsplash.com/photo-1574155376612-bfa4ed8aabfd?auto=format&fit=crop&fm=webp&w=1200&h=900&q=74',
+    imageAlt: 'DJ console and crowd immersed in dramatic nocturnal club stage lighting',
+    estimatorDefaultType: 'dj_party',
+  },
+  {
+    id: 'corporate',
+    index: '03',
+    categoryTag: 'Corporate & Launches',
+    title: 'Corporate Galas & Dealer Meets',
+    shortDescription:
+      'Annual award nights, conferences, product launches, and townhalls with precision P2/P3 LED walls, crisp AV rigs, stage branding, and tight run-of-show control.',
+    detailedOverview:
+      'Built for industrial houses, PSU teams, corporate HR heads, and regional enterprises across Asansol, Durgapur, and Kolkata. We manage technical stage plots, high-res LED walls, redundant keynote microphones, branded registration desks, and punctual show calling.',
     deliverables: [
       'High-resolution LED video walls & stage branding fascia',
       'Keynote audio engineering, lapel mics & backup redundancy',
       'Delegate registration desks, badges & VIP holding lounges',
-      'Award-night lighting cues, trophy desks & emcee scripts',
+      'Award-night lighting cues, reveal automation & emcee scripts',
       'Full run-of-show floor command & post-event documentation',
     ],
-    idealFor: 'Annual galas, dealer meets, PSU townhalls & product launches',
+    idealFor: 'Annual award nights, dealer meets, conferences & product launches',
     leadTime: '3 – 4 weeks typical turnaround',
     shortLeadTime: '3–4 wk lead time',
+    // Verified HTTP 200 image/webp, 173.2 kB
     image:
-      'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&fm=webp&w=1600&h=1200&q=78',
+      'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&fm=webp&w=1200&h=900&q=74',
     imageAlt: 'Dark moody corporate keynote gala stage illuminated by precision spotlights',
     estimatorDefaultType: 'corporate',
   },
   {
     id: 'concerts',
-    index: '03',
-    categoryTag: 'Live & DJ',
-    title: 'Live Concerts, Musical Nights & DJ',
+    index: '04',
+    categoryTag: 'Concerts & Celebrity',
+    title: 'Live Concerts, College Fests & Cultural Shows',
     shortDescription:
-      'Concert-grade line-array sound, truss lighting rigs, kinetic stage effects, and high-energy DJ or live band production built for large crowds and seamless acoustics.',
+      'Durga and Kali Puja mega nights, college fests, and open-air musical evenings with line-array sound, box-truss lighting rigs, and crowd-safe layouts.',
     detailedOverview:
-      'When crowd energy and sound clarity cannot fail, our technical crew deploys balanced line-array PA systems, motorized truss rigs, intelligent moving-head beams, CO2/sparkular effects, and barricade layout planning tailored for stadium grounds and club lawns.',
+      'When crowd energy and sound clarity cannot fail, our technical crew deploys balanced line-array PA systems, motorized truss rigs, kinetic lighting beams, sparkular effects, power synchronization, and crowd barricading tailored for grounds and auditoriums.',
     deliverables: [
       'Concert-grade line-array sound & digital mixing console',
-      'Full box-truss rigging, intelligent beams & wash lighting',
-      'Kinetic LED wings, visual Jockey (VJ) syncing & stage effects',
-      'Crowd barricading, power-generator sync & acoustic checks',
-      'Dedicated DJ / live-band stage plot & monitor engineering',
+      'Full box-truss rigging, moving-head beams & wash lighting',
+      'Stage fabrication, LED side wings & special effects',
+      'Crowd barricading, silent DG power sync & acoustic checks',
+      'Live-band backline plot & dedicated monitor engineering',
     ],
-    idealFor: 'Cultural fests, club nights, college concerts & festive open-air shows',
+    idealFor: 'Durga/Kali Puja mega nights, college fests & open-air concerts',
     leadTime: '4 – 8 weeks recommended for large truss builds',
     shortLeadTime: '4–8 wk lead time',
+    // Verified HTTP 200 image/webp, 118.6 kB
     image:
-      'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&fm=webp&w=1600&h=1200&q=78',
+      'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&fm=webp&w=1200&h=900&q=74',
     imageAlt: 'Massive open-air concert stage lighting beams over a cheering night crowd',
     estimatorDefaultType: 'concert',
   },
   {
     id: 'celebrity',
-    index: '04',
-    categoryTag: 'Celebrity Shows',
-    title: 'Celebrity, Artist & PR Management',
+    index: '05',
+    categoryTag: 'Concerts & Celebrity',
+    title: 'Celebrity, Artist & Band Management',
     shortDescription:
-      'Direct artist booking, technical riders, travel hospitality, green-room security, and event PR for Bollywood performers, playback singers, anchors, and regional headliners.',
+      'Direct booking, technical riders, travel hospitality, green-room security, and PR for playback singers, live bands, anchors, and Bollywood headliners.',
     detailedOverview:
-      'Our artist desk handles contract negotiation, flight and transit coordination, 5-star green rooms, sound-check riders, bouncer deployment, and press relations—removing every backstage bottleneck for organizers and corporate hosts.',
+      'Our artist desk handles contract negotiation, flight and transit coordination, 5-star green rooms, technical sound-check riders, bouncer deployment, and press relations—removing every backstage bottleneck for organizers, families, and corporate hosts.',
     deliverables: [
-      'Direct booking for playback singers, Bollywood artists & anchors',
-      'Complete contract handling, payment schedules & rider compliance',
+      'Direct booking for playback singers, live bands, Bollywood talent & anchors',
+      'Contract handling, payment schedules & technical rider compliance',
       'Airport transfers, green-room hospitality & VIP entourage desks',
       'Stage-side security coordination & backstage access control',
       'Media coverage coordination, teaser assets & event PR',
     ],
-    idealFor: 'Headliner nights, wedding sangeet appearances & flagship brand launches',
+    idealFor: 'Headliner nights, celebrity sangeet appearances & flagship brand reveals',
     leadTime: '2 – 6 months based on artist calendar availability',
     shortLeadTime: '2–6 mo lead time',
+    // Verified HTTP 200 image/webp, 45.9 kB
     image:
-      'https://images.unsplash.com/photo-1453090927415-5f45085b65c0?auto=format&fit=crop&fm=webp&w=1600&h=1200&q=78',
+      'https://images.unsplash.com/photo-1453090927415-5f45085b65c0?auto=format&fit=crop&fm=webp&w=1200&h=900&q=74',
     imageAlt: 'Stage microphone illuminated by a dramatic spotlight during a live headliner show',
     estimatorDefaultType: 'celebrity',
+  },
+  {
+    id: 'destination',
+    index: '06',
+    categoryTag: 'Destination & Brands',
+    title: 'Destination Events & Brand Activations',
+    shortDescription:
+      'Shantiniketan, Kolkata, and resort destination weddings alongside high-footfall exhibitions, mall activations, and experiential brand pavilions.',
+    detailedOverview:
+      'Whether transporting a 250-guest wedding weekend to Shantiniketan or fabricating a sharp experiential booth in Kolkata, our logistics desk manages outstation vendor routing, travel desks, custom booth carpentry, and multi-day show supervision.',
+    deliverables: [
+      'Resort & heritage property scouting across Shantiniketan & Kolkata',
+      'Outstation logistics, fleet transfers & welcome hospitality kits',
+      'Custom exhibition stalls, retail pop-ups & mall activations',
+      'Interactive brand engagement setups, AV loops & promoter staffing',
+      'End-to-end site production & teardown on strict venue clocks',
+    ],
+    idealFor: 'Resort weddings, Shantiniketan weekends, exhibitions & mall activations',
+    leadTime: '4 – 12 weeks depending on venue & fabrication scope',
+    shortLeadTime: '4–12 wk lead time',
+    // Verified HTTP 200 image/webp, 161.9 kB
+    image:
+      'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&fm=webp&w=1200&h=900&q=74',
+    imageAlt: 'Evening destination resort courtyard dressed with golden architectural lights and dining',
+    estimatorDefaultType: 'destination',
   },
 ]
 
 /* ──────────────────────────────────────────────────────────
  * 60-Second Event Budget Estimator (Deterministic Matrix)
  * ────────────────────────────────────────────────────────── */
-export type EstimatorEventType = 'wedding' | 'corporate' | 'concert' | 'celebrity'
+export type EstimatorEventType =
+  | 'wedding'
+  | 'dj_party'
+  | 'corporate'
+  | 'concert'
+  | 'celebrity'
+  | 'destination'
+
 export type EstimatorGuestBand = 'u150' | '150_400' | '400_800' | '800plus'
 export type EstimatorTier = 'signature' | 'grand' | 'bespoke'
-export type EstimatorCity = 'Asansol' | 'Durgapur' | 'Raniganj / Burnpur' | 'Other West Bengal'
+export type EstimatorCity =
+  | 'Asansol'
+  | 'Durgapur'
+  | 'Kolkata'
+  | 'Raniganj / Burnpur'
+  | 'Dhanbad'
+  | 'Other West Bengal'
 
 export const ESTIMATOR_EVENT_TYPES: {
   id: EstimatorEventType
@@ -203,34 +285,55 @@ export const ESTIMATOR_EVENT_TYPES: {
   subtitle: string
   baseMin: number
   baseMax: number
+  inquiryOption: string
 }[] = [
   {
     id: 'wedding',
-    label: 'Luxury Wedding',
-    subtitle: 'Mandap, reception, sangeet & hospitality',
-    baseMin: 3.0,
-    baseMax: 5.2,
+    label: 'Luxury Wedding / Sangeet',
+    subtitle: 'Haldi, mehendi, mandap, reception & open-ground build',
+    baseMin: 3.2,
+    baseMax: 5.5,
+    inquiryOption: 'Luxury Wedding / Multi-Day Celebration',
+  },
+  {
+    id: 'dj_party',
+    label: 'DJ Night / Private Party',
+    subtitle: 'After-party, cocktail night, birthday or anniversary',
+    baseMin: 1.5,
+    baseMax: 2.8,
+    inquiryOption: 'DJ Night / Cocktail / Private Party',
   },
   {
     id: 'corporate',
-    label: 'Corporate Event',
-    subtitle: 'Conference, annual gala & LED stage',
-    baseMin: 2.2,
-    baseMax: 3.8,
+    label: 'Corporate Gala / Dealer Meet',
+    subtitle: 'Award night, conference, launch & P2/P3 LED wall',
+    baseMin: 2.4,
+    baseMax: 4.2,
+    inquiryOption: 'Corporate Gala / Dealer Meet',
   },
   {
     id: 'concert',
-    label: 'Live Concert / DJ Night',
-    subtitle: 'Line-array sound, truss lighting & effects',
-    baseMin: 2.8,
-    baseMax: 4.8,
+    label: 'Live Concert / College Fest',
+    subtitle: 'Puja mega night, line-array sound & truss rig',
+    baseMin: 3.0,
+    baseMax: 5.0,
+    inquiryOption: 'Live Concert / College Fest / Cultural Show',
   },
   {
     id: 'celebrity',
-    label: 'Celebrity / Private Gala',
-    subtitle: 'Artist booking, riders & bespoke venue build',
+    label: 'Celebrity / Artist Show',
+    subtitle: 'Playback singers, live bands, riders & VIP security',
     baseMin: 5.5,
-    baseMax: 9.0,
+    baseMax: 9.2,
+    inquiryOption: 'Celebrity / Artist & Band Management',
+  },
+  {
+    id: 'destination',
+    label: 'Destination / Brand Event',
+    subtitle: 'Shantiniketan/Kolkata resorts, expos & mall activations',
+    baseMin: 4.0,
+    baseMax: 7.0,
+    inquiryOption: 'Destination Event / Brand Activation',
   },
 ]
 
@@ -240,10 +343,10 @@ export const ESTIMATOR_GUEST_BANDS: {
   note: string
   multiplier: number
 }[] = [
-  { id: 'u150', label: 'Up to 150', note: 'Intimate gala or private showcase', multiplier: 0.85 },
-  { id: '150_400', label: '150 – 400', note: 'Mid-scale reception or corporate summit', multiplier: 1.15 },
+  { id: 'u150', label: 'Up to 150', note: 'Intimate gala, cocktail or brand showcase', multiplier: 0.85 },
+  { id: '150_400', label: '150 – 400', note: 'Mid-scale reception, sangeet or summit', multiplier: 1.15 },
   { id: '400_800', label: '400 – 800', note: 'Grand open-ground or cultural night', multiplier: 1.55 },
-  { id: '800plus', label: '800+ Guests', note: 'Full-scale concert or landmark wedding', multiplier: 2.1 },
+  { id: '800plus', label: '800+ Guests', note: 'Mega Puja night, fest or landmark wedding', multiplier: 2.1 },
 ]
 
 export const ESTIMATOR_TIERS: {
@@ -272,14 +375,16 @@ export const ESTIMATOR_TIERS: {
     label: 'Bespoke Luxury (Full Venue Build + Artists)',
     description: 'Complete bare-ground transformation, concert acoustics, headliner desk.',
     multiplier: 2.5,
-    highlights: ['Full open-ground venue build', 'Concert line-array + kinetic visuals', 'Artist & VIP hospitality desk'],
+    highlights: ['Full open-ground / resort build', 'Concert line-array + kinetic visuals', 'Artist & VIP hospitality desk'],
   },
 ]
 
 export const ESTIMATOR_CITIES: { id: EstimatorCity; travelFactor: number }[] = [
   { id: 'Asansol', travelFactor: 1.0 },
-  { id: 'Durgapur', travelFactor: 1.05 },
+  { id: 'Durgapur', travelFactor: 1.04 },
+  { id: 'Kolkata', travelFactor: 1.18 },
   { id: 'Raniganj / Burnpur', travelFactor: 1.02 },
+  { id: 'Dhanbad', travelFactor: 1.08 },
   { id: 'Other West Bengal', travelFactor: 1.15 },
 ]
 
@@ -294,6 +399,12 @@ const ALLOCATION_BY_TYPE: Record<EstimatorEventType, EstimatorBreakdownItem[]> =
     { label: 'Lighting, Sound & Sangeet AV', percent: 24 },
     { label: 'Hospitality, Entries & Guest Flow', percent: 16 },
     { label: 'Show-Day Command & Logistics', percent: 12 },
+  ],
+  dj_party: [
+    { label: 'Club Sound, Subwoofers & DJ Desk', percent: 36 },
+    { label: 'Beam Lighting, Haze & FX', percent: 28 },
+    { label: 'Custom Console, Bar & Lounge Decor', percent: 24 },
+    { label: 'Floor Command & Acoustics Check', percent: 12 },
   ],
   corporate: [
     { label: 'Stage Fascia, LED Wall & Branding', percent: 38 },
@@ -312,6 +423,12 @@ const ALLOCATION_BY_TYPE: Record<EstimatorEventType, EstimatorBreakdownItem[]> =
     { label: 'Custom Stage, LED & Concert AV', percent: 28 },
     { label: 'Travel, Green-Room & Security', percent: 16 },
     { label: 'PR, Permissions & Show Direction', percent: 10 },
+  ],
+  destination: [
+    { label: 'Venue Build / Stall Fabrication', percent: 38 },
+    { label: 'Outstation Logistics & Hospitality', percent: 28 },
+    { label: 'AV, Lighting & Experiential Tech', percent: 20 },
+    { label: 'On-Site Supervision & Permitting', percent: 14 },
   ],
 }
 
@@ -368,16 +485,15 @@ export function calculateEventEstimate(
 }
 
 /* ──────────────────────────────────────────────────────────
- * Portfolio Showcase Items (Demo Unsplash Assets Tagged for Client Swap)
+ * Portfolio Showcase Items (12 Verified HTTP 200 WebP Assets)
+ * Exactly 3 items per category filter tab
  * ────────────────────────────────────────────────────────── */
-export type PortfolioCategory = 'All' | 'Weddings' | 'Corporate' | 'Live & DJ' | 'Celebrity Shows'
-
 export const PORTFOLIO_CATEGORIES: PortfolioCategory[] = [
   'All',
-  'Weddings',
-  'Corporate',
-  'Live & DJ',
-  'Celebrity Shows',
+  'Weddings & Sangeet',
+  'DJ & Private Parties',
+  'Corporate & Launches',
+  'Concerts & Celebrity',
 ]
 
 export interface PortfolioItem {
@@ -391,15 +507,15 @@ export interface PortfolioItem {
   scope: string[]
   image: string
   imageAlt: string
-  aspect: 'landscape' | 'portrait'
   demoAssetNote: string
 }
 
 export const PORTFOLIO_ITEMS: PortfolioItem[] = [
+  // ── Weddings & Sangeet (3) ───────────────────────────────
   {
     id: 'open-ground-royal-mandap',
     title: 'Open-Ground Wedding Reception & Pavilion',
-    category: 'Weddings',
+    category: 'Weddings & Sangeet',
     location: 'Asansol',
     year: '2025',
     scale: '750 Guests',
@@ -407,15 +523,93 @@ export const PORTFOLIO_ITEMS: PortfolioItem[] = [
       'Bare-ground evening transformation featuring an architectural floral canopy, warm chandelier rigging, candlelit banquet tables, and synchronized bridal entry cues.',
     scope: ['Architectural Mandap', 'Ambient Facade Lighting', 'Hospitality Desk'],
     image:
-      'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&fm=webp&w=1600&h=1200&q=78',
+      'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&fm=webp&w=1200&h=900&q=74',
     imageAlt: 'Candlelit wedding banquet reception under warm architectural chandeliers',
-    aspect: 'landscape',
     demoAssetNote: 'Demo imagery — replace with verified Asansol wedding photo on launch.',
   },
   {
+    id: 'royal-indian-mandap-suite',
+    title: 'Grand Indian Mandap & Haldi-Mehendi Suite',
+    category: 'Weddings & Sangeet',
+    location: 'Durgapur',
+    year: '2025',
+    scale: '600 Guests',
+    summary:
+      'Multi-day wedding production spanning a sunlit floral courtyard, carved brass mandap build, chandelier canopy, and warm evening pheras lighting.',
+    scope: ['Multi-Day Design', 'Carved Mandap Build', 'Guest Flow Control'],
+    image:
+      'https://images.unsplash.com/photo-1587271407850-8d438ca9fdf2?auto=format&fit=crop&fm=webp&w=1200&h=900&q=54',
+    imageAlt: 'Grand Indian luxury wedding mandap and warm illuminated floral canopy',
+    demoAssetNote: 'Demo imagery — replace with verified Durgapur mandap photo on launch.',
+  },
+  {
+    id: 'shantiniketan-destination-wedding',
+    title: 'Destination Resort Wedding Weekend',
+    category: 'Weddings & Sangeet',
+    location: 'Shantiniketan',
+    year: '2024',
+    scale: '280 Guests',
+    summary:
+      'Full outstation production with resort welcome hampers, draped evening dining gallery, acoustic lawn ceremony, and dedicated family hospitality desk.',
+    scope: ['Outstation Logistics', 'Dining Curation', 'Acoustic Ceremony Rig'],
+    image:
+      'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&fm=webp&w=1200&h=900&q=74',
+    imageAlt: 'Refined destination wedding reception dining table dressed with florals and candles',
+    demoAssetNote: 'Demo imagery — replace with verified destination wedding photo on launch.',
+  },
+
+  // ── DJ & Private Parties (3) ─────────────────────────────
+  {
+    id: 'club-dj-spotlight-set',
+    title: 'Late-Night DJ Console & Kinetic Lights',
+    category: 'DJ & Private Parties',
+    location: 'Raniganj',
+    year: '2025',
+    scale: '600 Guests',
+    summary:
+      'Custom elevated DJ booth, synchronized haze and beam programming, low-end subwoofer array, and seamless transition from dinner to peak dance hours.',
+    scope: ['Custom DJ Booth', 'Kinetic Beam FX', 'Audio Technician Desk'],
+    image:
+      'https://images.unsplash.com/photo-1574155376612-bfa4ed8aabfd?auto=format&fit=crop&fm=webp&w=1200&h=900&q=74',
+    imageAlt: 'DJ console and crowd immersed in dramatic nocturnal club stage lighting',
+    demoAssetNote: 'Demo imagery — replace with verified DJ night photo on launch.',
+  },
+  {
+    id: 'golden-sangeet-afterparty',
+    title: 'Sangeet Courtyard & Cocktail After-Party',
+    category: 'DJ & Private Parties',
+    location: 'Kolkata',
+    year: '2025',
+    scale: '420 Guests',
+    summary:
+      'Moody open-air cocktail lounge paired with sculpted warm lighting, curated DJ showcase, and custom bar frontage built for late-night celebration.',
+    scope: ['Cocktail Lounge Decor', 'Lighting Design', 'DJ & Sound Rig'],
+    image:
+      'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&fm=webp&w=1200&h=900&q=74',
+    imageAlt: 'Golden evening cocktail courtyard decorated with warm string lights',
+    demoAssetNote: 'Demo imagery — replace with verified sangeet after-party photo on launch.',
+  },
+  {
+    id: 'nye-club-showcase',
+    title: 'NYE Countdown Night & Club Production',
+    category: 'DJ & Private Parties',
+    location: 'Asansol',
+    year: '2024',
+    scale: '500 Guests',
+    summary:
+      'Full club-night sound takeover featuring headliner DJ set, intelligent beam choreography, midnight FX cues, and structured VIP entry flow.',
+    scope: ['Headliner DJ Desk', 'VIP Table Zones', 'Midnight Show FX'],
+    image:
+      'https://images.unsplash.com/photo-1577648884063-1d3d1477b8a7?auto=format&fit=crop&fm=webp&w=1200&h=900&q=74',
+    imageAlt: 'Nightclub crowd dancing under atmospheric blue and gold DJ spotlights',
+    demoAssetNote: 'Demo imagery — replace with verified NYE event photo on launch.',
+  },
+
+  // ── Corporate & Launches (3) ─────────────────────────────
+  {
     id: 'durgapur-annual-summit',
     title: 'Annual Leadership Gala & Award Night',
-    category: 'Corporate',
+    category: 'Corporate & Launches',
     location: 'Durgapur',
     year: '2025',
     scale: '450 Delegates',
@@ -423,122 +617,86 @@ export const PORTFOLIO_ITEMS: PortfolioItem[] = [
       'Precision keynote auditorium setup with wide LED fascia, dual backup mic channels, stage wash choreography, and delegate registration desk.',
     scope: ['LED Video Wall', 'Keynote Audio Rig', 'Run-of-Show Command'],
     image:
-      'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&fm=webp&w=1600&h=1200&q=78',
+      'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&fm=webp&w=1200&h=900&q=74',
     imageAlt: 'Packed corporate conference auditorium illuminated by dark blue stage lights',
-    aspect: 'landscape',
     demoAssetNote: 'Demo imagery — replace with verified Durgapur corporate event photo on launch.',
   },
   {
+    id: 'industrial-dealer-keynote',
+    title: 'Industrial Dealer Meet & Product Launch',
+    category: 'Corporate & Launches',
+    location: 'Asansol',
+    year: '2025',
+    scale: '550 Attendees',
+    summary:
+      'Turnkey launch stage uniting dramatic overhead truss lighting, widescreen reveal projection, executive keynotes, and seated gala dining.',
+    scope: ['Product Reveal Cueing', 'Truss & LED Build', 'Hospitality Coordination'],
+    image:
+      'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&fm=webp&w=1200&h=900&q=74',
+    imageAlt: 'Corporate keynote presentation on a dark trussed auditorium LED stage',
+    demoAssetNote: 'Demo imagery — replace with verified dealer meet photo on launch.',
+  },
+  {
+    id: 'kolkata-brand-activation',
+    title: 'Executive Townhall & Brand Pavilion',
+    category: 'Corporate & Launches',
+    location: 'Kolkata',
+    year: '2024',
+    scale: '380 Attendees',
+    summary:
+      'High-impact exhibition pavilion and panel evening engineered for sharp audio clarity, branded stage geometry, and rapid single-day turnaround.',
+    scope: ['Brand Pavilion Build', 'Panel Audio Tech', 'Rapid Load-In Crew'],
+    image:
+      'https://images.unsplash.com/photo-1507676184212-d03ab07a01bf?auto=format&fit=crop&fm=webp&w=1200&h=900&q=74',
+    imageAlt: 'Architectural stage spotlighting prepared for an executive corporate evening',
+    demoAssetNote: 'Demo imagery — replace with verified Kolkata corporate photo on launch.',
+  },
+
+  // ── Concerts & Celebrity (3) ─────────────────────────────
+  {
     id: 'burnpur-winter-music-fest',
-    title: 'Winter Musical Night & Line-Array Arena',
-    category: 'Live & DJ',
+    title: 'Mega Puja Night & Line-Array Arena',
+    category: 'Concerts & Celebrity',
     location: 'Burnpur',
     year: '2024',
-    scale: '1,200+ Crowd',
+    scale: '1,500+ Crowd',
     summary:
       'Open-air concert rig with full box-truss beam lighting, balanced acoustic throw across the lawn, live band backline, and crowd safety barricading.',
     scope: ['Line-Array Sound', 'Box-Truss Lighting', 'Barricade & Power Grid'],
     image:
-      'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&fm=webp&w=1600&h=1200&q=78',
-    imageAlt: 'High-energy concert stage with dramatic spotlight beams and night crowd',
-    aspect: 'landscape',
-    demoAssetNote: 'Demo imagery — replace with verified Burnpur concert photo on launch.',
+      'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&fm=webp&w=1200&h=900&q=74',
+    imageAlt: 'High-energy concert stage with glowing warm spotlights and packed night crowd',
+    demoAssetNote: 'Demo imagery — replace with verified concert photo on launch.',
   },
   {
     id: 'celebrity-playback-evening',
     title: 'Headliner Playback Vocal Night',
-    category: 'Celebrity Shows',
+    category: 'Concerts & Celebrity',
     location: 'Asansol',
-    year: '2024',
+    year: '2025',
     scale: '950 Guests',
     summary:
       'Full artist booking and rider fulfillment including airport hospitality, dedicated green-room security, monitor engineering, and press coordination.',
     scope: ['Artist Desk & Contract', 'Technical Rider Execution', 'VIP Backstage Security'],
     image:
-      'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&fm=webp&w=1600&h=1200&q=78',
+      'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&fm=webp&w=1200&h=900&q=74',
     imageAlt: 'Live vocalist performing under golden overhead concert spotlights',
-    aspect: 'portrait',
     demoAssetNote: 'Demo imagery — replace with verified headliner night photo on launch.',
   },
   {
-    id: 'golden-sangeet-showcase',
-    title: 'Sangeet Courtyard & Illuminated Dining',
-    category: 'Weddings',
+    id: 'college-fest-band-stage',
+    title: 'College Fest Live Band & Truss Show',
+    category: 'Concerts & Celebrity',
     location: 'Durgapur',
-    year: '2025',
-    scale: '500 Guests',
-    summary:
-      'Multi-zone wedding evening blending an intimate draped dining gallery with a concert-grade sangeet dance floor and intelligent uplighting.',
-    scope: ['Custom Sangeet Stage', 'Dining Curation', 'DJ & Lighting Rig'],
-    image:
-      'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&fm=webp&w=1600&h=1200&q=78',
-    imageAlt: 'Golden evening wedding dinner courtyard decorated with warm string lights',
-    aspect: 'landscape',
-    demoAssetNote: 'Demo imagery — replace with verified sangeet event photo on launch.',
-  },
-  {
-    id: 'club-dj-spotlight-set',
-    title: 'Late-Night DJ Console & Kinetic Lights',
-    category: 'Live & DJ',
-    location: 'Raniganj',
     year: '2024',
-    scale: '600 Guests',
+    scale: '1,200+ Students',
     summary:
-      'Custom elevated DJ booth, synchronized haze and beam programming, low-end subwoofer array, and seamless transition from dinner to peak dance hours.',
-    scope: ['Custom DJ Booth', 'Kinetic Beam FX', 'Audio Technician Desk'],
+      'High-output open-ground festival production pairing concert beam arrays, dual digital consoles, artist green rooms, and rapid band changeovers.',
+    scope: ['Live Band Backline', 'Concert Beam Array', 'Stage Command Desk'],
     image:
-      'https://images.unsplash.com/photo-1574155376612-bfa4ed8aabfd?auto=format&fit=crop&fm=webp&w=1600&h=1200&q=78',
-    imageAlt: 'DJ console and crowd immersed in dramatic nocturnal club stage lighting',
-    aspect: 'portrait',
-    demoAssetNote: 'Demo imagery — replace with verified DJ night photo on launch.',
-  },
-  {
-    id: 'heritage-wedding-stage',
-    title: 'Intimate Bridal Suite & Floral Mandap',
-    category: 'Weddings',
-    location: 'Asansol',
-    year: '2024',
-    scale: '300 Guests',
-    summary:
-      'Layered ivory florals, brass accents, and warm architectural wash lights tailored for a refined family-first ceremony with seamless photography angles.',
-    scope: ['Bespoke Floral Styling', 'Stage Lighting Design', 'Guest Seating Flow'],
-    image:
-      'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&fm=webp&w=1600&h=1200&q=78',
-    imageAlt: 'Refined bridal wedding ceremony styled with warm evening lights and florals',
-    aspect: 'landscape',
-    demoAssetNote: 'Demo imagery — replace with verified wedding ceremony photo on launch.',
-  },
-  {
-    id: 'acoustic-stage-spotlight',
-    title: 'Acoustic Showcase & VIP Gala Performance',
-    category: 'Celebrity Shows',
-    location: 'Durgapur',
-    year: '2025',
-    scale: '350 Guests',
-    summary:
-      'Curated live artist evening built for a private industrial family gala, prioritizing warm acoustic balance, tight cueing, and discreet green-room hospitality.',
-    scope: ['Artist Booking', 'Warm Acoustic Mixing', 'Discreet VIP Security'],
-    image:
-      'https://images.unsplash.com/photo-1561264974-153c4dacddd2?auto=format&fit=crop&fm=webp&w=1600&h=1200&q=78',
-    imageAlt: 'Live stage microphone and warm concert spotlights illuminating a dark hall',
-    aspect: 'landscape',
-    demoAssetNote: 'Demo imagery — replace with verified private gala photo on launch.',
-  },
-  {
-    id: 'industrial-townhall-stage',
-    title: 'Industrial Dealers Meet & Gala Dinner',
-    category: 'Corporate',
-    location: 'Asansol',
-    year: '2024',
-    scale: '550 Attendees',
-    summary:
-      'Turnkey evening uniting product unveilings, executive keynotes, and seated gala dining under a single synchronized production timetable.',
-    scope: ['Product Reveal Cueing', 'Wide Stage Fabrication', 'Hospitality Coordination'],
-    image:
-      'https://images.unsplash.com/photo-1507676184212-d03ab07a01bf?auto=format&fit=crop&fm=webp&w=1600&h=1200&q=78',
-    imageAlt: 'Moody luxury gala hall and stage illumination for a corporate evening',
-    aspect: 'landscape',
-    demoAssetNote: 'Demo imagery — replace with verified dealers meet photo on launch.',
+      'https://images.unsplash.com/photo-1598387993281-cecf8b71a8f8?auto=format&fit=crop&fm=webp&w=1200&h=900&q=74',
+    imageAlt: 'Live band concert stage lit with dramatic atmospheric beams over a festival crowd',
+    demoAssetNote: 'Demo imagery — replace with verified college fest photo on launch.',
   },
 ]
 
@@ -613,7 +771,7 @@ export const FAQS = [
     id: 'service-area',
     question: 'Do you work outside Asansol?',
     answer:
-      'Yes. While our headquarters is on Mother Teresa Road in Asansol, we regularly produce weddings, corporate galas, and concerts across Durgapur, Raniganj, Burnpur, Dhanbad, and Kolkata.',
+      'Yes. While our headquarters is on Mother Teresa Road in Asansol, we regularly produce weddings, corporate galas, destination events, and concerts across Durgapur, Raniganj, Burnpur, Dhanbad, Shantiniketan, and Kolkata.',
   },
   {
     id: 'modular-booking',
@@ -636,10 +794,12 @@ export const FAQS = [
 ] as const
 
 export const INQUIRY_EVENT_OPTIONS = [
-  'Luxury Wedding',
-  'Corporate Event',
-  'Live Concert / DJ Night',
-  'Celebrity / Artist Booking',
+  'Luxury Wedding / Multi-Day Celebration',
+  'DJ Night / Cocktail / Private Party',
+  'Corporate Gala / Dealer Meet',
+  'Live Concert / College Fest / Cultural Show',
+  'Celebrity / Artist & Band Management',
+  'Destination Event / Brand Activation',
   'Private Celebration',
 ] as const
 

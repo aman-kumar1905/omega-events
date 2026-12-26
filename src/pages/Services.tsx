@@ -27,10 +27,10 @@ export function Services() {
             </span>
           </div>
           <h1 className="max-w-4xl font-display text-[clamp(2.5rem,5vw,4.2rem)] font-semibold leading-[1.06] text-[#F7F3EB]">
-            Four Verticals Built Under One Roof in Asansol.
+            Six Verticals Built Under One Roof for West Bengal.
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#B3AEA4] sm:text-lg">
-            Book Omega Event Management for turnkey end-to-end production or commission a single specialist team for wedding design, conference AV, live concert sound, or celebrity booking.
+            Book Omega Event Management for turnkey end-to-end production across Asansol, Durgapur, and Kolkata — or commission a single specialist desk for weddings, DJ nights, corporate galas, concerts, celebrities, or destination activations.
           </p>
 
           {/* Anchor Jump Pills */}

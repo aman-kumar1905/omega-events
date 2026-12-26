@@ -5,6 +5,7 @@ import { Navbar } from '@/components/Navbar'
 import { Footer } from '@/components/Footer'
 import { MobileStickyBar } from '@/components/MobileStickyBar'
 import { OmegaConcierge } from '@/components/OmegaConcierge'
+import { ConciergeProvider } from '@/context/ConciergeContext'
 import { Home } from '@/pages/Home'
 import { Services } from '@/pages/Services'
 import { Portfolio } from '@/pages/Portfolio'
@@ -63,10 +64,12 @@ function AppShell() {
 export default function App() {
   return (
     <MotionConfig reducedMotion="user">
-      <BrowserRouter>
-        <ScrollManager />
-        <AppShell />
-      </BrowserRouter>
+      <ConciergeProvider>
+        <BrowserRouter>
+          <ScrollManager />
+          <AppShell />
+        </BrowserRouter>
+      </ConciergeProvider>
     </MotionConfig>
   )
 }

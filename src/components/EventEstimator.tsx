@@ -8,7 +8,9 @@ import {
   MapPin,
   MessageCircle,
   RotateCcw,
+  Sparkles,
 } from 'lucide-react'
+import { useConcierge } from '@/context/useConcierge'
 import { LUXURY_EASE, LUXURY_SPRING } from '@/lib/motion'
 import {
   BRAND,
@@ -45,13 +47,6 @@ const STEPS = [
   { id: 4, title: 'Date & City', shortTitle: 'Date' },
 ] as const
 
-const EVENT_TYPE_TO_INQUIRY_LABEL: Record<EstimatorEventType, string> = {
-  wedding: 'Luxury Wedding',
-  corporate: 'Corporate Event',
-  concert: 'Live Concert / DJ Night',
-  celebrity: 'Celebrity / Artist Booking',
-}
-
 function mapLakhsToBudgetBucket(minLakhs: number): string {
   if (minLakhs < 3) return '₹1L – ₹3L'
   if (minLakhs < 7) return '₹3L – ₹7L'
@@ -76,6 +71,7 @@ export function EventEstimator({
   compactHeader = false,
 }: EventEstimatorProps) {
   const shouldReduce = useReducedMotion()
+  const { openWithEstimate } = useConcierge()
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1)
   const [eventType, setEventType] = useState<EstimatorEventType>(initialEventType)
   const [guests, setGuests] = useState<EstimatorGuestBand>('150_400')
@@ -127,7 +123,7 @@ export function EventEstimator({
 
   const handleRequestProposalClick = () => {
     const payload: EstimatorPrefillPayload = {
-      eventTypeLabel: EVENT_TYPE_TO_INQUIRY_LABEL[eventType],
+      eventTypeLabel: selectedType.inquiryOption,
       eventDate: eventDate || '',
       budgetRange: mapLakhsToBudgetBucket(estimate.minLakhs),
     }
@@ -140,6 +136,20 @@ export function EventEstimator({
     if (inquirySection) {
       inquirySection.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }
+  }
+
+  const handleDiscussWithConcierge = () => {
+    const readableDate = formatReadableDate(eventDate)
+    const promptText = `I just used the estimator: ${selectedType.label}, ${selectedGuests.label} guests, ${selectedTier.label} tier in ${city}${eventDate ? ` on ${readableDate}` : ''} (estimated ${estimate.displayRange}). Can we discuss exact options and availability?`
+    openWithEstimate({
+      eventType: selectedType.label,
+      guestCount: selectedGuests.label,
+      tier: selectedTier.label,
+      city,
+      eventDate: eventDate ? readableDate : '',
+      estimateRange: estimate.displayRange,
+      promptText,
+    })
   }
 
   const minDateString = useMemo(() => {
@@ -598,10 +608,18 @@ export function EventEstimator({
                 variant="outline"
                 size="lg"
                 className="w-full"
-                onClick={handleRequestProposalClick}
+                onClick={handleDiscussWithConcierge}
               >
-                Request Exact Proposal
+                <Sparkles data-icon="inline-start" />
+                Discuss Estimate with AI Concierge
               </Button>
+              <button
+                type="button"
+                onClick={handleRequestProposalClick}
+                className="mt-1 py-1.5 text-center text-xs font-medium text-[#D4AF37] underline-offset-4 transition-colors hover:text-[#E5C558] hover:underline cursor-pointer"
+              >
+                Or jump to the 5-field Proposal Form ↓
+              </button>
             </div>
             <p className="mt-3 text-center text-[11px] text-[#B3AEA4]">
               Excludes venue rental &amp; catering unless bundled. Direct senior producer review included.

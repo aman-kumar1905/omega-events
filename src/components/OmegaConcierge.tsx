@@ -8,6 +8,7 @@ import {
   X,
 } from 'lucide-react'
 import { BRAND } from '@/data/omegaContent'
+import { useConcierge } from '@/context/useConcierge'
 import { LUXURY_EASE } from '@/lib/motion'
 import {
   buildWhatsAppUrl,
@@ -32,10 +33,10 @@ interface QualificationDraft {
 }
 
 const QUICK_REPLY_CHIPS = [
-  'Plan a Wedding',
-  'Corporate Event Quote',
-  'Book Celebrity / DJ',
-  'Check Date Availability',
+  'Wedding / Sangeet Quote',
+  'DJ & Private Party',
+  'Corporate / Dealer Meet',
+  'Concert / Celebrity Booking',
 ] as const
 
 const EMPTY_DRAFT: QualificationDraft = {
@@ -50,7 +51,7 @@ const EMPTY_DRAFT: QualificationDraft = {
 const INITIAL_MESSAGE: ChatMessage = {
   id: 'welcome',
   role: 'assistant',
-  text: 'Welcome to Omega Event Management, Asansol. I can help you scope a wedding, corporate gala, live concert, or celebrity night and check date availability. How can we start?',
+  text: 'Welcome to Omega Event Management (Asansol • Durgapur • Kolkata). Pick a category below or share your event details to check availability and budget options.',
 }
 
 const API_BASE_URL = ((import.meta.env.VITE_API_BASE_URL as string | undefined) || '')
@@ -59,17 +60,23 @@ const API_BASE_URL = ((import.meta.env.VITE_API_BASE_URL as string | undefined) 
 
 function inferEventType(text: string): string {
   const lower = text.toLowerCase()
-  if (lower.includes('wedding') || lower.includes('mandap') || lower.includes('sangeet') || lower.includes('reception')) {
-    return 'Luxury Wedding'
+  if (lower.includes('wedding') || lower.includes('sangeet') || lower.includes('mandap') || lower.includes('haldi') || lower.includes('mehendi')) {
+    return 'Luxury Wedding / Sangeet'
   }
-  if (lower.includes('corporate') || lower.includes('conference') || lower.includes('gala') || lower.includes('dealer') || lower.includes('award')) {
-    return 'Corporate Event'
+  if (lower.includes('dj') || lower.includes('cocktail') || lower.includes('private party') || lower.includes('nye') || lower.includes('birthday') || lower.includes('anniversary')) {
+    return 'DJ Night / Private Party'
   }
-  if (lower.includes('celebrity') || lower.includes('artist') || lower.includes('singer') || lower.includes('bollywood') || lower.includes('anchor')) {
-    return 'Celebrity / Artist Booking'
+  if (lower.includes('corporate') || lower.includes('dealer') || lower.includes('conference') || lower.includes('gala') || lower.includes('launch') || lower.includes('award')) {
+    return 'Corporate Gala / Dealer Meet'
   }
-  if (lower.includes('concert') || lower.includes('dj') || lower.includes('music') || lower.includes('live')) {
-    return 'Live Concert / DJ Night'
+  if (lower.includes('destination') || lower.includes('shantiniketan') || lower.includes('activation') || lower.includes('exhibition') || lower.includes('mall')) {
+    return 'Destination / Brand Event'
+  }
+  if (lower.includes('celebrity') || lower.includes('artist') || lower.includes('singer') || lower.includes('band') || lower.includes('bollywood')) {
+    return 'Celebrity / Artist Show'
+  }
+  if (lower.includes('concert') || lower.includes('puja') || lower.includes('college') || lower.includes('fest') || lower.includes('cultural')) {
+    return 'Live Concert / College Fest'
   }
   return ''
 }
@@ -78,11 +85,28 @@ function inferCity(text: string): string {
   const lower = text.toLowerCase()
   if (lower.includes('asansol')) return 'Asansol'
   if (lower.includes('durgapur')) return 'Durgapur'
+  if (lower.includes('kolkata')) return 'Kolkata'
+  if (lower.includes('shantiniketan')) return 'Shantiniketan'
   if (lower.includes('raniganj')) return 'Raniganj'
   if (lower.includes('burnpur')) return 'Burnpur'
   if (lower.includes('dhanbad')) return 'Dhanbad'
-  if (lower.includes('kolkata')) return 'Kolkata'
   return ''
+}
+
+function getCategoryPrompt(eventType: string): string {
+  if (eventType.includes('Wedding')) {
+    return 'Our wedding desk handles Haldi, Mehendi, Sangeet, mandaps, receptions, and open-ground builds. Which tentative date or month are you targeting?'
+  }
+  if (eventType.includes('DJ')) {
+    return 'We build custom DJ consoles, lounge bars, and kinetic beam rigs for after-parties, NYE nights, and private celebrations. Which date or month are you planning for?'
+  }
+  if (eventType.includes('Corporate')) {
+    return 'We run dealer meets, award nights, and product launches with P2/P3 LED walls and redundant AV. What target date or month should we check?'
+  }
+  if (eventType.includes('Destination')) {
+    return 'We coordinate outstation resort weddings (Shantiniketan, Kolkata) and exhibition/mall activations end-to-end. Which tentative date or month works best?'
+  }
+  return 'Our concert and artist desk handles line-array sound, truss lighting, Durga/Kali Puja nights, college fests, and celebrity riders. Which date or month are you targeting?'
 }
 
 function nextDemoStep(
@@ -92,7 +116,6 @@ function nextDemoStep(
   const trimmed = userMessage.trim()
   const updated: QualificationDraft = { ...draft }
 
-  // Opportunity to extract inline signals from any message
   if (!updated.event_type) {
     const matched = inferEventType(trimmed)
     if (matched) updated.event_type = matched
@@ -102,35 +125,27 @@ function nextDemoStep(
     if (matchedCity) updated.city = matchedCity
   }
 
-  // Slot-filling progression matching the previous unanswered field
   if (!updated.event_type) {
     updated.event_type = trimmed
     return {
       updatedDraft: updated,
-      reply: `Great — I have noted **${trimmed}**. Which tentative date or month are you planning for? (Peak Nov–Feb dates fill 3–6 months early.)`,
+      reply: `Great — I have noted ${trimmed}. Which tentative date or month are you planning for?`,
       qualified: false,
     }
   }
 
   if (!updated.event_date) {
-    if (trimmed.toLowerCase().includes('check date availability')) {
+    if (draft.event_type === '' && inferEventType(trimmed)) {
       return {
         updatedDraft: updated,
-        reply: 'Happy to check our production calendar. What tentative date or month are you looking at?',
-        qualified: false,
-      }
-    }
-    if (draft.event_type && inferEventType(trimmed) === draft.event_type && trimmed.length < 28) {
-      return {
-        updatedDraft: updated,
-        reply: `Understood — we produce turnkey ${updated.event_type.toLowerCase()} setups across Asansol & Durgapur. Which tentative date or month are you targeting?`,
+        reply: getCategoryPrompt(updated.event_type),
         qualified: false,
       }
     }
     updated.event_date = trimmed
     return {
       updatedDraft: updated,
-      reply: `Got it — ${trimmed}. Which city or venue area is this in (e.g., Asansol, Durgapur, Raniganj, Burnpur, Dhanbad, or Kolkata)?`,
+      reply: `Got it — ${trimmed}. Which city or venue region is this in (Asansol, Durgapur, Kolkata, Raniganj / Burnpur, Dhanbad, or elsewhere in West Bengal)?`,
       qualified: false,
     }
   }
@@ -148,7 +163,7 @@ function nextDemoStep(
     updated.guest_count = trimmed
     return {
       updatedDraft: updated,
-      reply: `Perfect (${updated.guest_count} guests). Do you have an approximate production budget range in mind (e.g., ₹2L–₹5L, ₹6L–₹12L, ₹15L+, or "not decided yet")?`,
+      reply: `Perfect (${updated.guest_count} guests). What production budget range do you have in mind (e.g., ₹2L–₹5L, ₹6L–₹12L, ₹15L+, or "not decided yet")?`,
       qualified: false,
     }
   }
@@ -157,7 +172,7 @@ function nextDemoStep(
     updated.budget = trimmed
     return {
       updatedDraft: updated,
-      reply: `Thank you. Last quick detail — please share your 10-digit WhatsApp / mobile number so our senior producer in Asansol can share availability and an itemized estimate.`,
+      reply: 'Thank you. Last quick detail — please share your 10-digit WhatsApp / mobile number so our senior producer can confirm availability and prepare an itemized quote.',
       qualified: false,
     }
   }
@@ -180,7 +195,7 @@ function nextDemoStep(
 
   return {
     updatedDraft: updated,
-    reply: 'We already have your complete brief noted. Feel free to click the WhatsApp button below to connect immediately with our Asansol planning desk, or start a new brief anytime.',
+    reply: 'We already have your complete brief noted. Click Send on WhatsApp below to connect directly with our planning desk, or start a new brief anytime.',
     qualified: true,
   }
 }
@@ -199,7 +214,7 @@ function getOrCreateSessionId(): string {
 
 export function OmegaConcierge() {
   const shouldReduce = useReducedMotion()
-  const [isOpen, setIsOpen] = useState(false)
+  const { isOpen, setIsOpen, pendingHandoff, consumeHandoff } = useConcierge()
   const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_MESSAGE])
   const [draft, setDraft] = useState<QualificationDraft>(EMPTY_DRAFT)
   const [input, setInput] = useState('')
@@ -210,18 +225,46 @@ export function OmegaConcierge() {
   const scrollEndRef = useRef<HTMLDivElement | null>(null)
   const inputRef = useRef<HTMLInputElement | null>(null)
   const sessionIdRef = useRef<string>('')
+  const lastHandoffIdRef = useRef<number | null>(null)
 
   useEffect(() => {
     sessionIdRef.current = getOrCreateSessionId()
   }, [])
 
-  // Auto-scroll messages to bottom
+  // Handle seamless Estimator -> AI Concierge handoff
+  useEffect(() => {
+    if (!pendingHandoff || lastHandoffIdRef.current === pendingHandoff.id) return
+    lastHandoffIdRef.current = pendingHandoff.id
+
+    const prefilledDraft: QualificationDraft = {
+      event_type: pendingHandoff.eventType,
+      event_date: pendingHandoff.eventDate,
+      city: pendingHandoff.city,
+      guest_count: pendingHandoff.guestCount,
+      budget: pendingHandoff.estimateRange,
+      phone: '',
+    }
+
+    const followUp = pendingHandoff.eventDate
+      ? `I have loaded your ${pendingHandoff.eventType} estimate (${pendingHandoff.estimateRange}) for ${pendingHandoff.guestCount} guests in ${pendingHandoff.city} on ${pendingHandoff.eventDate}. Share your 10-digit WhatsApp / mobile number and our senior producer will confirm date availability and send an itemized proposal.`
+      : `I have loaded your ${pendingHandoff.eventType} estimate (${pendingHandoff.estimateRange}) for ${pendingHandoff.guestCount} guests in ${pendingHandoff.city}. What tentative date or month are you targeting?`
+
+    setDraft(prefilledDraft)
+    setIsQualified(false)
+    setMessages((prev) => [
+      ...prev,
+      { id: `u_handoff_${pendingHandoff.id}`, role: 'user', text: pendingHandoff.promptText },
+      { id: `a_handoff_${pendingHandoff.id}`, role: 'assistant', text: followUp },
+    ])
+    consumeHandoff()
+    window.setTimeout(() => inputRef.current?.focus(), 250)
+  }, [pendingHandoff, consumeHandoff])
+
   useEffect(() => {
     if (!isOpen) return
     scrollEndRef.current?.scrollIntoView({ behavior: shouldReduce ? 'auto' : 'smooth' })
   }, [messages, isTyping, isOpen, shouldReduce])
 
-  // Escape key closes drawer
   useEffect(() => {
     if (!isOpen) return
     const onKeyDown = (e: KeyboardEvent) => {
@@ -229,9 +272,8 @@ export function OmegaConcierge() {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [isOpen])
+  }, [isOpen, setIsOpen])
 
-  // Mobile visualViewport keyboard-aware height + body scroll lock (<640px)
   useEffect(() => {
     if (!isOpen) {
       setViewportStyle({})
@@ -304,7 +346,6 @@ export function OmegaConcierge() {
       setInput('')
       setIsTyping(true)
 
-      // Live API path when VITE_API_BASE_URL is configured
       if (API_BASE_URL) {
         const controller = new AbortController()
         const timer = window.setTimeout(() => controller.abort(), 5000)
@@ -317,6 +358,7 @@ export function OmegaConcierge() {
               client_id: 'omega_events',
               session_id: sessionIdRef.current,
               message: text,
+              draft,
               history: messages.map((m) => ({ role: m.role, content: m.text })),
             }),
           })
@@ -354,7 +396,6 @@ export function OmegaConcierge() {
         }
       }
 
-      // Seamless local Demo Mode fallback (zero console errors)
       window.setTimeout(() => {
         const { updatedDraft, reply, qualified } = nextDemoStep(draft, text)
         setDraft(updatedDraft)
@@ -372,7 +413,7 @@ export function OmegaConcierge() {
           void submitLeadToBackend(updatedDraft)
         }
         setIsTyping(false)
-      }, 420)
+      }, 380)
     },
     [draft, isQualified, isTyping, messages, submitLeadToBackend],
   )
@@ -394,9 +435,9 @@ export function OmegaConcierge() {
       'Hi Omega Events team, I qualified my event via the Omega Event Concierge:',
       `• Event Type: ${draft.event_type || 'Not specified'}`,
       `• Target Date: ${draft.event_date || 'Flexible'}`,
-      `• City: ${draft.city || 'Asansol / Durgapur'}`,
+      `• City: ${draft.city || 'Asansol / Durgapur / Kolkata'}`,
       `• Guests: ${draft.guest_count || 'TBD'}`,
-      `• Budget: ${draft.budget || 'Not decided yet'}`,
+      `• Budget / Estimate: ${draft.budget || 'Not decided yet'}`,
       `• Phone: ${draft.phone || 'Not shared'}`,
     ]
     return buildWhatsAppUrl(BRAND.whatsappDigits, lines.join('\n'))
@@ -498,7 +539,7 @@ export function OmegaConcierge() {
                           : 'max-w-[90%] rounded-sm border border-[rgba(212,175,55,0.2)] bg-[#141419] px-3.5 py-2.5 text-sm leading-relaxed text-[#F7F3EB]'
                       }
                     >
-                      {msg.text.replace(/\*\*/g, '')}
+                      {msg.text}
                     </div>
 
                     {msg.isSummary ? (

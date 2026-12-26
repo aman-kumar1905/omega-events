@@ -33,7 +33,7 @@ export function PortfolioGallery({
   limit,
   showViewAllLink = false,
   heading = 'Signature Showcase',
-  subheading = 'Selected weddings, corporate stages, live concerts, and artist productions staged across Asansol, Durgapur, and Burnpur.',
+  subheading = 'Selected weddings, private DJ nights, corporate launches, and concert productions across Asansol, Durgapur, Kolkata, and Shantiniketan.',
 }: PortfolioGalleryProps) {
   const shouldReduce = useReducedMotion()
   const [activeCategory, setActiveCategory] = useState<PortfolioCategory>('All')

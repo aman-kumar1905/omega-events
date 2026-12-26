@@ -14,10 +14,10 @@ export function ServicesGrid() {
         <div className="flex flex-col justify-between gap-6 border-b border-[rgba(212,175,55,0.18)] pb-10 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <h2 className="font-display text-[clamp(2.1rem,4vw,3.4rem)] font-semibold leading-[1.08] text-[#F7F3EB]">
-              Four Verticals. One Production Standard.
+              Six Verticals. One Production Standard.
             </h2>
             <p className="mt-4 text-base leading-relaxed text-[#B3AEA4]">
-              Hire Omega Event Management for turnkey execution across every guest touchpoint, or bring in one specialist desk for decor, concert sound, or artist riders.
+              Commission Omega Event Management for turnkey production across Asansol, Durgapur, and Kolkata — or bring in one specialist desk for wedding design, DJ nights, corporate AV, concerts, or destination builds.
             </p>
           </div>
           <Link
@@ -29,10 +29,10 @@ export function ServicesGrid() {
           </Link>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-2">
+        <div className="mt-12 grid grid-cols-1 gap-x-7 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
           {SERVICE_VERTICALS.map((service, idx) => (
-            <LuxuryReveal key={service.id} delay={(idx % 2) * 0.08} className="flex">
-              <article className="group flex flex-1 flex-col border-b border-[rgba(212,175,55,0.18)] pb-8 transition-colors hover:border-[#D4AF37]">
+            <LuxuryReveal key={service.id} delay={(idx % 3) * 0.06} className="flex">
+              <article className="group flex flex-1 flex-col border-b border-[rgba(212,175,55,0.18)] pb-7 transition-colors hover:border-[#D4AF37]">
               <Link
                 to={`/services#${service.id}`}
                 className="relative block overflow-hidden rounded-sm border border-[rgba(212,175,55,0.18)] focus-visible:outline-[#D4AF37]"
@@ -60,7 +60,7 @@ export function ServicesGrid() {
                   </span>
                 </div>
 
-                <h3 className="mt-3 font-display text-2xl font-semibold leading-tight text-[#F7F3EB] sm:text-3xl">
+                <h3 className="mt-3 font-display text-2xl font-semibold leading-tight text-[#F7F3EB]">
                   <Link
                     to={`/services#${service.id}`}
                     className="transition-colors hover:text-[#E5C558]"
@@ -69,12 +69,12 @@ export function ServicesGrid() {
                   </Link>
                 </h3>
 
-                <p className="mt-3 flex-1 text-sm leading-relaxed text-[#B3AEA4] sm:text-[15px]">
+                <p className="mt-3 flex-1 text-sm leading-relaxed text-[#B3AEA4]">
                   {service.shortDescription}
                 </p>
 
-                <div className="mt-5 flex items-center justify-between pt-1">
-                  <span className="text-xs text-[#B3AEA4]">
+                <div className="mt-5 flex items-center justify-between gap-3 pt-1">
+                  <span className="truncate text-xs text-[#B3AEA4]">
                     {service.idealFor}
                   </span>
                   <Link
